@@ -11,10 +11,10 @@ export default function BackToShop({ className = "" }: { className?: string }) {
   return (
     <div className={`pt-32 pb-8 md:pt-36 md:pb-10 ${className}`.trim()}>
       <Link
-        href="/shop"
+        href="/"
         className="btn-ghost min-h-11 !px-5 !py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
       >
-        ← Back to Shop
+        ← Back to Home
       </Link>
     </div>
   );
