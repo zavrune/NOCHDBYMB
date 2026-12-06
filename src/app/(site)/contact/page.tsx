@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
 import { getSettings } from "@/lib/data";
 
@@ -24,7 +25,9 @@ export default async function ContactPage() {
   ].filter((x) => x.href);
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-32 pt-36 md:px-10 md:pt-44">
+    <div className="mx-auto max-w-[1500px] px-5 pb-32 md:px-10">
+      <BackToShop />
+
       <div className="anim-up">
         <p className="label">Get in touch</p>
         <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Contact</h1>

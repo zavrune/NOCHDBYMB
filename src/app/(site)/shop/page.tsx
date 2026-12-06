@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getAvailableSizes, getCategories, getSettings, listDrops, listProducts, type ProductQuery } from "@/lib/data";
@@ -49,7 +50,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const filtered = Boolean(sp.category || sp.size || sp.stock);
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-28 pt-36 md:px-10 md:pt-44">
+    <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
+      <BackToShop />
+
       <div className="anim-up">
         <p className="label">The Collection</p>
         <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Shop</h1>
