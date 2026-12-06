@@ -34,7 +34,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
   const [phone, setPhone] = useState("");
   const [wilayaCode, setWilayaCode] = useState<number | "">("");
   const [municipality, setMunicipality] = useState("");
-  const [method, setMethod] = useState<Method | "">("");
+  const [methodChoice, setMethodChoice] = useState<Method | "">("");
   const [website, setWebsite] = useState(""); // honeypot
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
@@ -57,13 +57,12 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
   const homeFee = wilaya?.homePrice ?? null;
   const deskFee = wilaya?.deskPrice ?? null;
 
-  // If the chosen method becomes unavailable for the new wilaya, clear it.
-  useEffect(() => {
-    if (!wilaya) return;
-    if ((method === "home" && wilaya.homePrice === null) || (method === "desk" && wilaya.deskPrice === null)) {
-      setMethod("");
-    }
-  }, [wilaya, method]);
+  /* The chosen method is only honoured while the selected wilaya still offers it,
+     so switching wilaya can never leave an unavailable (or wrong-priced) method selected. */
+  const method: Method | "" =
+    wilaya && ((methodChoice === "home" && wilaya.homePrice !== null) || (methodChoice === "desk" && wilaya.deskPrice !== null))
+      ? methodChoice
+      : "";
 
   const fee = method === "home" ? homeFee : method === "desk" ? deskFee : null;
   const total = product.price + (fee ?? 0);
@@ -275,7 +274,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
                           setErrors((x) => ({ ...x, deliveryMethod: "Select a wilaya first." }));
                           return;
                         }
-                        setMethod(o.key);
+                        setMethodChoice(o.key);
                         setErrors((x) => ({ ...x, deliveryMethod: "" }));
                       }}
                       className={`border p-4 text-left transition-colors ${
