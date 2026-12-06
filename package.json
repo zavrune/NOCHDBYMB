@@ -6,7 +6,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:neon": "drizzle-kit migrate --config drizzle.neon.config.ts",
+    "db:push": "drizzle-kit push",
+    "db:push:neon": "drizzle-kit push --config drizzle.neon.config.ts"
   },
   "dependencies": {
     "dotenv": "17.3.1",

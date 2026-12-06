@@ -47,6 +47,10 @@ export const categories = pgTable("categories", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   sortOrder: integer("sort_order").notNull().default(0),
+  /** Optional editorial image shown on the public Categories index. */
+  imageUrl: text("image_url").notNull().default(""),
+  /** Optional short line shown under the category name. */
+  description: text("description").notNull().default(""),
 });
 
 export const products = pgTable(
@@ -102,6 +106,43 @@ export const media = pgTable("media", {
   size: integer("size").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* ---------- Drops ---------- */
+/** A drop is a curated release: a named, ordered group of products (e.g. DROP_001 — AFTER DARK). */
+export const drops = pgTable(
+  "drops",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    /** e.g. DROP_001 */
+    name: text("name").notNull(),
+    /** e.g. AFTER DARK */
+    subtitle: text("subtitle").notNull().default(""),
+    description: text("description").notNull().default(""),
+    coverImage: text("cover_image").notNull().default(""),
+    published: boolean("published").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("drops_published_idx").on(t.published, t.sortOrder)],
+);
+
+/** Products assigned to a drop. Removing a drop or a product only removes the link. */
+export const dropProducts = pgTable(
+  "drop_products",
+  {
+    id: serial("id").primaryKey(),
+    dropId: integer("drop_id")
+      .notNull()
+      .references(() => drops.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [unique("drop_products_unique").on(t.dropId, t.productId)],
+);
 
 /* ---------- Delivery ---------- */
 export const wilayas = pgTable("wilayas", {

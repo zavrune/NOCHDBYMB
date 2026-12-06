@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
-import { getAvailableSizes, getCategories, getSettings, listProducts, type ProductQuery } from "@/lib/data";
+import { getAvailableSizes, getCategories, getSettings, listDrops, listProducts, type ProductQuery } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Shop" };
@@ -32,10 +32,11 @@ const chip = (active: boolean) =>
 export default async function ShopPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const sort = SORTS.find((x) => x.key === sp.sort)?.key ?? "newest";
-  const [s, cats, sizes, products] = await Promise.all([
+  const [s, cats, sizes, drops, products] = await Promise.all([
     getSettings(),
     getCategories(),
     getAvailableSizes(),
+    listDrops({ published: true }),
     listProducts({
       published: true,
       categorySlug: sp.category,
@@ -52,6 +53,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="anim-up">
         <p className="label">The Collection</p>
         <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Shop</h1>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.65rem] uppercase tracking-[0.22em]">
+          <Link href="/categories" className="text-bone/70 underline-offset-8 hover:text-bone hover:underline">
+            Browse categories →
+          </Link>
+          <Link href="/drops" className="text-bone/70 underline-offset-8 hover:text-bone hover:underline">
+            Drops archive →
+          </Link>
+        </div>
       </div>
 
       <div className="mt-12 space-y-5 border-y border-line py-6">
@@ -88,7 +97,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
-      <p className="label mt-6">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="label">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
+        {drops.length > 0 && (
+          <p className="flex flex-wrap items-center gap-3 text-[0.62rem] uppercase tracking-[0.2em] text-concrete">
+            <span className="label">Drops</span>
+            {drops.slice(0, 3).map((d) => (
+              <Link key={d.id} href={`/drops/${d.slug}`} className="border border-line px-3 py-1.5 hover:border-bone hover:text-bone">
+                {d.name}
+              </Link>
+            ))}
+          </p>
+        )}
+      </div>
 
       {products.length === 0 ? (
         <div className="py-32 text-center">
