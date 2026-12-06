@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackToShop from "@/components/site/BackToShop";
 import ProductView from "@/components/site/ProductView";
 import ProductCard from "@/components/site/ProductCard";
 import { getCategories, getProductBy, getPublicWilayas, getPublishedDropForProduct, getSettings, listProducts } from "@/lib/data";
@@ -36,29 +37,26 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const category = product.categoryId ? cats.find((c) => c.id === product.categoryId) : undefined;
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-28 pt-32 md:px-10 md:pt-40">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <nav className="label flex flex-wrap items-center gap-3" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-bone">Home</Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-bone">Shop</Link>
-          {product.categoryName && (
-            <>
-              <span>/</span>
-              {category ? (
-                <Link href={`/categories/${category.slug}`} className="hover:text-bone">{product.categoryName}</Link>
-              ) : (
-                <span>{product.categoryName}</span>
-              )}
-            </>
-          )}
-          <span>/</span>
-          <span className="text-bone">{product.name}</span>
-        </nav>
-        <Link href="/shop" className="btn-ghost !px-5 !py-3 text-[0.65rem]">
-          ← Back to Shop
-        </Link>
-      </div>
+    <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
+      <BackToShop />
+
+      <nav className="label mb-8 flex flex-wrap items-center gap-3" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-bone">Home</Link>
+        <span>/</span>
+        <Link href="/shop" className="hover:text-bone">Shop</Link>
+        {product.categoryName && (
+          <>
+            <span>/</span>
+            {category ? (
+              <Link href={`/categories/${category.slug}`} className="hover:text-bone">{product.categoryName}</Link>
+            ) : (
+              <span>{product.categoryName}</span>
+            )}
+          </>
+        )}
+        <span>/</span>
+        <span className="text-bone">{product.name}</span>
+      </nav>
 
       {drop && (
         <Link

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
 import { getSettings, listDrops } from "@/lib/data";
 
@@ -13,7 +14,9 @@ export default async function DropsPage() {
   const [s, drops] = await Promise.all([getSettings(), listDrops({ published: true })]);
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-28 pt-36 md:px-10 md:pt-44">
+    <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
+      <BackToShop />
+
       <div className="anim-up flex flex-wrap items-end justify-between gap-8">
         <div>
           <p className="label">Release Archive</p>
