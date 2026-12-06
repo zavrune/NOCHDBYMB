@@ -2,12 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   adminSessions,
   adminUsers,
   categories,
+  dropProducts,
+  drops,
   orders,
   productImages,
   productSizes,
@@ -244,8 +246,15 @@ export async function renameCategoryAction(id: number, _p: FormState, fd: FormDa
   const sortOrder = Math.round(Number(str(fd, "sortOrder") || 0)) || 0;
   const slug = slugify(name);
   if (name.length < 2 || !slug) return { error: "Enter a valid name." };
+  const description = str(fd, "description").slice(0, 240);
+  // An absent field means "leave the image untouched" so this form stays usable standalone.
+  const imageUrl = fd.has("image_url") ? str(fd, "image_url") : undefined;
+  if (imageUrl !== undefined && !isSafeUrl(imageUrl)) return { error: "That image URL is invalid." };
   try {
-    await db.update(categories).set({ name, slug, sortOrder }).where(eq(categories.id, id));
+    await db
+      .update(categories)
+      .set({ name, slug, sortOrder, description, ...(imageUrl !== undefined ? { imageUrl } : {}) })
+      .where(eq(categories.id, id));
   } catch {
     return { error: "That category name is already used." };
   }
@@ -256,6 +265,121 @@ export async function renameCategoryAction(id: number, _p: FormState, fd: FormDa
 export async function deleteCategoryAction(id: number): Promise<void> {
   await requireAdmin();
   await db.delete(categories).where(eq(categories.id, id));
+  refresh();
+}
+
+/* ---------------- Drops ---------------- */
+export type DropInput = {
+  id?: number;
+  name: string;
+  subtitle: string;
+  slug: string;
+  description: string;
+  coverImage: string;
+  published: boolean;
+  sortOrder: number;
+  productIds: number[];
+};
+
+export async function saveDropAction(input: DropInput): Promise<{ ok: boolean; error?: string; id?: number }> {
+  await requireAdmin();
+
+  const name = String(input.name ?? "").trim().slice(0, 80);
+  if (name.length < 2) return { ok: false, error: "Give the drop a name (e.g. DROP_001)." };
+  const slug = slugify(input.slug || name);
+  if (!slug) return { ok: false, error: "Invalid URL slug." };
+  const subtitle = String(input.subtitle ?? "").trim().slice(0, 80);
+  const description = String(input.description ?? "").slice(0, 5000);
+  const coverImage = String(input.coverImage ?? "").trim();
+  if (!isSafeUrl(coverImage)) return { ok: false, error: "The cover image URL is invalid." };
+  const sortOrder = Math.round(Number(input.sortOrder));
+  if (!Number.isFinite(sortOrder) || sortOrder < 0 || sortOrder > 99999) {
+    return { ok: false, error: "Display order must be a whole number ≥ 0." };
+  }
+
+  // Only ids of products that actually exist are linked, in the order given.
+  const requested = [...new Set((input.productIds ?? []).map(Number).filter(Number.isInteger))];
+  const existing = requested.length
+    ? await db.select({ id: products.id }).from(products).where(inArray(products.id, requested))
+    : [];
+  const valid = new Set(existing.map((p) => p.id));
+  const productIds = requested.filter((id) => valid.has(id));
+
+  try {
+    const id = await db.transaction(async (tx) => {
+      const values = {
+        slug,
+        name,
+        subtitle,
+        description,
+        coverImage,
+        published: Boolean(input.published),
+        sortOrder,
+        updatedAt: new Date(),
+      };
+      let dropId: number;
+      if (input.id) {
+        const updated = await tx.update(drops).set(values).where(eq(drops.id, input.id)).returning({ id: drops.id });
+        if (!updated.length) throw new Error("NOT_FOUND");
+        dropId = input.id;
+        await tx.delete(dropProducts).where(eq(dropProducts.dropId, dropId));
+      } else {
+        const [row] = await tx.insert(drops).values(values).returning({ id: drops.id });
+        dropId = row.id;
+      }
+      if (productIds.length) {
+        await tx
+          .insert(dropProducts)
+          .values(productIds.map((productId, i) => ({ dropId, productId, sortOrder: i })))
+          .onConflictDoNothing();
+      }
+      return dropId;
+    });
+    refresh();
+    return { ok: true, id };
+  } catch (e) {
+    const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code;
+    if (code === "23505") return { ok: false, error: "Another drop already uses this URL slug." };
+    if ((e as Error).message === "NOT_FOUND") return { ok: false, error: "That drop no longer exists." };
+    console.error(e);
+    return { ok: false, error: "Could not save drop." };
+  }
+}
+
+export async function toggleDropAction(id: number): Promise<void> {
+  await requireAdmin();
+  await db
+    .update(drops)
+    .set({ published: sql`not ${drops.published}`, updatedAt: new Date() })
+    .where(eq(drops.id, id));
+  refresh();
+}
+
+export async function deleteDropAction(id: number): Promise<void> {
+  await requireAdmin();
+  // drop_products rows cascade; products themselves are never touched.
+  await db.delete(drops).where(eq(drops.id, id));
+  refresh();
+}
+
+/** Assign or unassign a single product without opening the full editor. */
+export async function setDropProductAction(dropId: number, productId: number, assign: boolean): Promise<void> {
+  await requireAdmin();
+  if (!Number.isInteger(dropId) || !Number.isInteger(productId)) return;
+  if (assign) {
+    const [last] = await db
+      .select({ n: sql<number>`coalesce(max(${dropProducts.sortOrder}), -1)::int` })
+      .from(dropProducts)
+      .where(eq(dropProducts.dropId, dropId));
+    await db
+      .insert(dropProducts)
+      .values({ dropId, productId, sortOrder: (last?.n ?? -1) + 1 })
+      .onConflictDoNothing();
+  } else {
+    await db
+      .delete(dropProducts)
+      .where(and(eq(dropProducts.dropId, dropId), eq(dropProducts.productId, productId)));
+  }
   refresh();
 }
 

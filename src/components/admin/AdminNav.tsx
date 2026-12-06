@@ -9,6 +9,7 @@ const ITEMS = [
   { href: `${ADMIN_PATH}/orders`, label: "Orders" },
   { href: `${ADMIN_PATH}/products`, label: "Products" },
   { href: `${ADMIN_PATH}/categories`, label: "Categories" },
+  { href: `${ADMIN_PATH}/drops`, label: "Drops" },
   { href: `${ADMIN_PATH}/delivery`, label: "Delivery" },
   { href: `${ADMIN_PATH}/content`, label: "Content" },
   { href: `${ADMIN_PATH}/settings`, label: "Settings" },

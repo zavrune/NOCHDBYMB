@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { count, desc, ne, sql } from "drizzle-orm";
+import { asc, count, desc, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, products, subscribers } from "@/db/schema";
+import { drops, orders, products, subscribers } from "@/db/schema";
 import { getAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { ADMIN_PATH, formatDate, formatMoney } from "@/lib/format";
@@ -13,7 +13,7 @@ export default async function OverviewPage() {
   // The layout renders the login screen when unauthenticated; never touch data in that case.
   if (!(await getAdmin())) return null;
 
-  const [s, byStatus, [sales], recent, [pc], [sc]] = await Promise.all([
+  const [s, byStatus, [sales], recent, [pc], [sc], liveDrops, [dc]] = await Promise.all([
     getSettings(),
     db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status),
     db
@@ -23,6 +23,8 @@ export default async function OverviewPage() {
     db.select().from(orders).orderBy(desc(orders.createdAt)).limit(8),
     db.select({ n: count() }).from(products),
     db.select({ n: count() }).from(subscribers),
+    db.select({ id: drops.id, name: drops.name, subtitle: drops.subtitle, published: drops.published }).from(drops).orderBy(asc(drops.sortOrder), desc(drops.id)).limit(4),
+    db.select({ n: count() }).from(drops),
   ]);
   const n = (st: string) => byStatus.find((r) => r.status === st)?.n ?? 0;
   const total = byStatus.reduce((a, r) => a + r.n, 0);
@@ -63,6 +65,37 @@ export default async function OverviewPage() {
           <p className="label">Newsletter subscribers</p>
           <p className="mt-3 text-3xl font-semibold">{sc.n}</p>
           <p className="mt-1 text-xs text-concrete">Collected from the homepage</p>
+        </div>
+      </div>
+
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <div className="border border-line bg-panel p-5">
+          <p className="label">Drops</p>
+          <p className="mt-3 text-3xl font-semibold">{dc.n}</p>
+          {liveDrops.length > 0 ? (
+            <ul className="mt-2 space-y-1 text-xs text-concrete">
+              {liveDrops.map((d) => (
+                <li key={d.id}>
+                  <Link href={`${ADMIN_PATH}/drops/${d.id}`} className="hover:text-bone">
+                    {d.name}{d.subtitle ? ` · ${d.subtitle}` : ""}
+                  </Link>
+                  <span className={d.published ? "text-[#7fbf7a]" : ""}> {d.published ? "live" : "hidden"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-xs text-concrete">No drops yet.</p>
+          )}
+          <Link href={`${ADMIN_PATH}/drops`} className="mt-2 inline-block text-xs text-concrete underline underline-offset-4 hover:text-bone">
+            Manage drops
+          </Link>
+        </div>
+        <div className="border border-line bg-panel p-5">
+          <p className="label">Categories</p>
+          <p className="mt-3 text-sm text-bone/80">Browse ranges are managed separately from drops.</p>
+          <Link href={`${ADMIN_PATH}/categories`} className="mt-2 inline-block text-xs text-concrete underline underline-offset-4 hover:text-bone">
+            Manage categories
+          </Link>
         </div>
       </div>
 
