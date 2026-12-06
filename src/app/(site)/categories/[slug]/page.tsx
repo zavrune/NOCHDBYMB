@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getCategories, getSettings, listProducts, type ProductQuery } from "@/lib/data";
@@ -49,7 +50,9 @@ export default async function CategoryPage({
     }`;
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-28 pt-32 md:px-10 md:pt-40">
+    <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
+      <BackToShop />
+
       <nav className="label mb-10 flex flex-wrap items-center gap-3" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-bone">Home</Link>
         <span>/</span>

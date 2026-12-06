@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getDropBy, getSettings, listDrops } from "@/lib/data";
@@ -33,8 +34,10 @@ export default async function DropPage({ params }: { params: Promise<Params> }) 
 
   return (
     <div>
+      <BackToShop className="mx-auto max-w-[1500px] px-5 md:px-10" />
+
       {/* HERO */}
-      <section className="relative flex min-h-[78svh] items-end overflow-hidden px-5 pb-12 pt-40 md:px-10 md:pb-16">
+      <section className="relative flex min-h-[78svh] items-end overflow-hidden px-5 pb-12 pt-16 md:px-10 md:pb-16">
         {drop.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={drop.coverImage} alt={`${drop.name} — ${drop.subtitle}`} className="hero-img absolute inset-0 h-full w-full object-cover" />
@@ -62,7 +65,6 @@ export default async function DropPage({ params }: { params: Promise<Params> }) 
             </p>
           )}
           <div className="anim-up mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "0.5s" }}>
-            <Link href="/shop" className="btn-ghost">← Back to Shop</Link>
             <Link href="/drops" className="btn-ghost">All drops</Link>
           </div>
         </div>
