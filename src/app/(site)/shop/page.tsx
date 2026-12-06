@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import ProductCard from "@/components/site/ProductCard";
+import Reveal from "@/components/site/Reveal";
+import { getAvailableSizes, getCategories, getSettings, listProducts, type ProductQuery } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Shop" };
+
+type SP = { category?: string; size?: string; sort?: string; stock?: string };
+
+const SORTS: { key: NonNullable<ProductQuery["sort"]>; label: string }[] = [
+  { key: "newest", label: "Newest" },
+  { key: "price-asc", label: "Price ↑" },
+  { key: "price-desc", label: "Price ↓" },
+  { key: "name", label: "A–Z" },
+];
+
+function href(current: SP, patch: Partial<SP>) {
+  const merged = { ...current, ...patch };
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(merged)) if (v) qs.set(k, v);
+  const str = qs.toString();
+  return str ? `/shop?${str}` : "/shop";
+}
+
+const chip = (active: boolean) =>
+  `whitespace-nowrap border px-4 py-2 text-[0.65rem] uppercase tracking-[0.22em] transition-colors ${
+    active ? "border-bone bg-bone text-ink" : "border-line text-bone/70 hover:border-bone/60 hover:text-bone"
+  }`;
+
+export default async function ShopPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const sort = SORTS.find((x) => x.key === sp.sort)?.key ?? "newest";
+  const [s, cats, sizes, products] = await Promise.all([
+    getSettings(),
+    getCategories(),
+    getAvailableSizes(),
+    listProducts({
+      published: true,
+      categorySlug: sp.category,
+      size: sp.size,
+      inStockOnly: sp.stock === "1",
+      sort,
+    }),
+  ]);
+  const current: SP = { category: sp.category, size: sp.size, sort: sp.sort, stock: sp.stock };
+  const filtered = Boolean(sp.category || sp.size || sp.stock);
+
+  return (
+    <div className="mx-auto max-w-[1500px] px-5 pb-28 pt-36 md:px-10 md:pt-44">
+      <div className="anim-up">
+        <p className="label">The Collection</p>
+        <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Shop</h1>
+      </div>
+
+      <div className="mt-12 space-y-5 border-y border-line py-6">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          <Link href={href(current, { category: undefined })} className={chip(!sp.category)}>All</Link>
+          {cats.map((c) => (
+            <Link key={c.id} href={href(current, { category: c.slug })} className={chip(sp.category === c.slug)}>
+              {c.name}
+            </Link>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          {sizes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="label mr-2">Size</span>
+              {sizes.map((z) => (
+                <Link key={z} href={href(current, { size: sp.size === z ? undefined : z })} className={chip(sp.size === z)}>
+                  {z}
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link href={href(current, { stock: sp.stock === "1" ? undefined : "1" })} className={chip(sp.stock === "1")}>
+            In stock only
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+            <span className="label mr-2">Sort</span>
+            {SORTS.map((o) => (
+              <Link key={o.key} href={href(current, { sort: o.key === "newest" ? undefined : o.key })} className={chip(sort === o.key)}>
+                {o.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <p className="label mt-6">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
+
+      {products.length === 0 ? (
+        <div className="py-32 text-center">
+          <p className="text-xl uppercase tracking-[0.2em]">{filtered ? "Nothing matches these filters" : "The first drop is coming"}</p>
+          {filtered && (
+            <Link href="/shop" className="btn-ghost mt-8">
+              Clear filters
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6">
+          {products.map((p, i) => (
+            <Reveal key={p.id} delay={(i % 4) * 80}>
+              <ProductCard product={p} currency={s.currency} />
+            </Reveal>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
