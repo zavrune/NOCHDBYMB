@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
 import { getSettings } from "@/lib/data";
 
@@ -18,6 +19,8 @@ export default async function AboutPage() {
 
   return (
     <div>
+      <BackToShop className="mx-auto max-w-[1500px] px-5 md:px-10" />
+
       <section className="relative flex min-h-[85svh] items-end overflow-hidden px-5 pb-16 pt-40 md:px-10 md:pb-24">
         {s.about_image_1 && (
           // eslint-disable-next-line @next/next/no-img-element
