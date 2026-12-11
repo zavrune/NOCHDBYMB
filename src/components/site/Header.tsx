@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { cleanStoreCopy } from "@/lib/store-copy";
 
 const LINKS = [
   { href: "/shop", label: "Shop" },
@@ -18,18 +19,18 @@ function isActive(pathname: string, href: string) {
 }
 
 export default function Header({
-  brandName,
   logoUrl,
   announcement,
 }: {
-  brandName: string;
   logoUrl: string;
   announcement: string | null;
 }) {
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
-  const displayBrandName = isHomePage ? "5HIFT" : brandName;
-  const displayLogoUrl = isHomePage ? "" : logoUrl;
+  const displayBrandName = "5HIFT";
+  const displayLogoUrl = logoUrl.trim();
+  const displayAnnouncement = announcement
+    ? cleanStoreCopy(announcement, "Explore the 5HIFT catalogue.")
+    : null;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -90,9 +91,9 @@ export default function Header({
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {announcement && (
+      {displayAnnouncement && (
         <div className="bg-bone px-4 py-2 text-center text-[0.65rem] font-semibold uppercase tracking-[0.25em] text-ink">
-          {announcement}
+          {displayAnnouncement}
         </div>
       )}
       <div
@@ -183,9 +184,7 @@ export default function Header({
             </Link>
           ))}
         </nav>
-        <p className="label mt-14 max-w-xs leading-relaxed">
-          {isHomePage ? "Shop streetwear from multiple brands." : "Some parts of us only exist after dark."}
-        </p>
+        <p className="label mt-14 max-w-xs leading-relaxed">Explore the 5HIFT catalogue.</p>
       </div>
     </header>
   );

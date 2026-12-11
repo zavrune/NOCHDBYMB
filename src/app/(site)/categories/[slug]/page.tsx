@@ -5,6 +5,7 @@ import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getCategories, getSettings, listProducts, type ProductQuery } from "@/lib/data";
+import { categoryMetadataCopy, displayCategoryCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const cats = await getCategories();
   const cat = cats.find((c) => c.slug === slug);
-  if (!cat) return { title: "Not found" };
+  if (!cat) {
+    return {
+      title: { absolute: "5HIFT CATEGORIES" },
+      description: "Browse product categories at 5HIFT.",
+    };
+  }
+  const metadata = categoryMetadataCopy(cat);
   return {
-    title: cat.name,
-    description: cat.description || `Shop ${cat.name} by NØCHD™ — delivered across all of Algeria.`,
+    title: { absolute: metadata.title },
+    description: metadata.description,
   };
 }
 
@@ -37,12 +44,13 @@ export default async function CategoryPage({
 }) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const [s, cats] = await Promise.all([getSettings(), getCategories()]);
-  const cat = cats.find((c) => c.slug === slug);
-  if (!cat) notFound();
+  const storedCategory = cats.find((c) => c.slug === slug);
+  if (!storedCategory) notFound();
+  const cat = displayCategoryCopy(storedCategory);
 
   const sort = SORTS.find((x) => x.key === sp.sort)?.key ?? "newest";
   const products = await listProducts({ published: true, categorySlug: cat.slug, sort });
-  const others = cats.filter((c) => c.id !== cat.id);
+  const others = cats.filter((c) => c.id !== cat.id).map(displayCategoryCopy);
 
   const chip = (active: boolean) =>
     `whitespace-nowrap border px-4 py-2 text-[0.65rem] uppercase tracking-[0.22em] transition-colors ${
@@ -71,7 +79,7 @@ export default async function CategoryPage({
 
       <header className="anim-up flex flex-col gap-8 border-b border-line pb-10 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="label">{s.category_label}</p>
+          <p className="label">5HIFT CATEGORIES</p>
           <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.1em] md:text-6xl">{cat.name}</h1>
           {cat.description && <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone/70">{cat.description}</p>}
         </div>
@@ -89,17 +97,17 @@ export default async function CategoryPage({
       </header>
 
       <p className="label mt-6">
-        {products.length} {products.length === 1 ? "piece" : "pieces"}
+        {products.length} {products.length === 1 ? "product" : "products"}
       </p>
 
       {products.length === 0 ? (
         <div className="py-28 text-center">
-          <p className="text-xl uppercase tracking-[0.2em]">This range is being prepared</p>
+          <p className="text-xl uppercase tracking-[0.2em]">No products are currently listed in this category</p>
           <p className="mx-auto mt-4 max-w-sm text-sm text-concrete">
-            Nothing in {cat.name} is live yet. The pieces appear here the moment they are published.
+            Browse another category or view all products in the shop.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/shop" className="btn-primary">Shop all pieces</Link>
+            <Link href="/shop" className="btn-primary">Shop all products</Link>
             <Link href="/categories" className="btn-ghost">All categories</Link>
           </div>
         </div>
@@ -127,7 +135,7 @@ export default async function CategoryPage({
       )}
 
       <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
-        <p className="text-sm text-concrete">Not seeing your size? More pieces land with every drop.</p>
+        <p className="text-sm text-concrete">Visit the shop to filter products by size and availability.</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/shop" className="btn-ghost">← Back to Shop</Link>
           <Link href="/categories" className="btn-ghost">All categories</Link>

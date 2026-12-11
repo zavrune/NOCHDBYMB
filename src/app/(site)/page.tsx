@@ -3,6 +3,7 @@ import Reveal from "@/components/site/Reveal";
 import NewsletterForm from "@/components/site/NewsletterForm";
 import { getCategories, getSettings, listProducts, type ProductFull } from "@/lib/data";
 import { formatMoney } from "@/lib/format";
+import { displayCategoryCopy, displayProductCopy } from "@/lib/store-copy";
 
 function HomeProductCard({ product, currency }: { product: ProductFull; currency: string }) {
   const [first, second] = product.images;
@@ -82,8 +83,11 @@ export default async function HomePage() {
     getCategories(),
   ]);
   const hasProducts = all.length > 0;
-  const heroProduct = [...featured, ...newest].find((product) => Boolean(product.images[0])) ?? null;
-  const heroCategory = cats.find((category) => Boolean(category.imageUrl)) ?? null;
+  const publicFeatured = featured.map(displayProductCopy);
+  const publicNewest = newest.map(displayProductCopy);
+  const publicCategories = cats.map(displayCategoryCopy);
+  const heroProduct = [...publicFeatured, ...publicNewest].find((product) => Boolean(product.images[0])) ?? null;
+  const heroCategory = publicCategories.find((category) => Boolean(category.imageUrl)) ?? null;
   const heroImage = heroProduct?.images[0] ?? heroCategory?.imageUrl ?? null;
   const heroHref = heroProduct
     ? `/product/${heroProduct.slug}`
@@ -96,9 +100,9 @@ export default async function HomePage() {
       <section className="border-b border-line px-5 pb-14 pt-28 md:px-10 md:pb-20 md:pt-36">
         <div className={`mx-auto grid max-w-[1500px] gap-8 md:items-center md:gap-14 ${heroImage ? "md:grid-cols-[0.82fr_1.18fr]" : ""}`}>
           <div className="max-w-2xl py-4 md:py-12">
-            <p className="label">5HIFT · Multi-brand streetwear</p>
+            <p className="label">5HIFT</p>
             <h1 className="mt-6 max-w-3xl text-[clamp(2.8rem,7vw,6.25rem)] font-semibold leading-[0.94] tracking-[-0.055em]">
-              Shop streetwear from multiple brands.
+              Shop the 5HIFT catalogue.
             </h1>
             <p className="mt-6 max-w-lg text-[0.98rem] leading-[1.8] text-concrete md:text-lg">
               Discover featured pieces, new arrivals and categories from across the store.
@@ -136,7 +140,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {cats.length > 0 && (
+      {publicCategories.length > 0 && (
         <section id="categories" className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
           <Reveal>
             <div className="mb-8 flex items-end justify-between gap-6 md:mb-10">
@@ -150,7 +154,7 @@ export default async function HomePage() {
             </div>
           </Reveal>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
-            {cats.map((category, i) => (
+            {publicCategories.map((category, i) => (
               <Reveal key={category.id} delay={i * 50}>
                 <Link href={`/categories/${category.slug}`} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden bg-panel">
@@ -179,7 +183,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {featured.length > 0 && (
+      {publicFeatured.length > 0 && (
         <section className="border-y border-line bg-panel/55">
           <div className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
             <Reveal>
@@ -194,7 +198,7 @@ export default async function HomePage() {
               </div>
             </Reveal>
             <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 lg:gap-x-6">
-              {featured.map((product, i) => (
+              {publicFeatured.map((product, i) => (
                 <Reveal key={product.id} delay={i * 60}>
                   <HomeProductCard product={product} currency={s.currency} />
                 </Reveal>
@@ -211,11 +215,11 @@ export default async function HomePage() {
           <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-concrete">
             Browse the available categories or check back when new items are listed.
           </p>
-          {cats.length > 0 && <Link href="#categories" className="btn-ghost mt-8">Browse categories</Link>}
+          {publicCategories.length > 0 && <Link href="#categories" className="btn-ghost mt-8">Browse categories</Link>}
         </section>
       )}
 
-      {newest.length > 0 && (
+      {publicNewest.length > 0 && (
         <section className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
           <Reveal>
             <div className="mb-9 flex items-end justify-between gap-6 md:mb-12">
@@ -229,7 +233,7 @@ export default async function HomePage() {
             </div>
           </Reveal>
           <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 lg:gap-x-6">
-            {newest.map((product, i) => (
+            {publicNewest.map((product, i) => (
               <Reveal key={product.id} delay={i * 60}>
                 <HomeProductCard product={product} currency={s.currency} />
               </Reveal>

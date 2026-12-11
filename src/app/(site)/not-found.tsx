@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[80svh] max-w-[1500px] flex-col justify-center px-5 py-32 md:px-10">
-      <p className="label">404 — After dark</p>
+      <p className="label">404 — Page not found</p>
       <h1 className="mt-4 max-w-3xl text-[clamp(2.2rem,6vw,4.5rem)] font-semibold uppercase leading-[0.98] tracking-[0.02em]">
         This piece no longer exists.
       </h1>

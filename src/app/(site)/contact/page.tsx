@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
 import { getSettings } from "@/lib/data";
+import { cleanStoreCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: { absolute: "CONTACT 5HIFT" },
+  description: "Contact 5HIFT with questions about orders, products, or delivery.",
+};
 
 export default async function ContactPage() {
   const s = await getSettings();
   const waDigits = s.contact_whatsapp.replace(/\D/g, "");
+  const contactIntro = cleanStoreCopy(
+    s.contact_intro,
+    "For questions about an order, product details, or delivery, use the contact options below.",
+  );
 
   const rows: { label: string; value: string; href?: string }[] = [
     s.contact_email && { label: "Email", value: s.contact_email, href: `mailto:${s.contact_email}` },
@@ -29,9 +37,9 @@ export default async function ContactPage() {
       <BackToShop />
 
       <div className="anim-up">
-        <p className="label">Get in touch</p>
+        <p className="label">5HIFT CONTACT</p>
         <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Contact</h1>
-        <p className="mt-8 max-w-xl text-[0.95rem] leading-[1.9] text-bone/70">{s.contact_intro}</p>
+        <p className="mt-8 max-w-xl text-[0.95rem] leading-[1.9] text-bone/70">{contactIntro}</p>
       </div>
 
       <div className="mt-20 grid gap-16 border-t border-line pt-14 md:grid-cols-[1.4fr_1fr]">
@@ -40,9 +48,14 @@ export default async function ContactPage() {
             {rows.map((r) => (
               <div key={r.label} className="grid gap-2 py-6 sm:grid-cols-[160px_1fr]">
                 <dt className="label">{r.label}</dt>
-                <dd className="text-lg tracking-[0.04em]">
+                <dd className="min-w-0 break-words text-lg tracking-[0.04em]">
                   {r.href ? (
-                    <a href={r.href} target={r.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="underline-offset-8 hover:underline">
+                    <a
+                      href={r.href}
+                      target={r.href.startsWith("http") ? "_blank" : undefined}
+                      rel="noopener noreferrer"
+                      className="break-words underline-offset-8 hover:underline"
+                    >
                       {r.value}
                     </a>
                   ) : (
@@ -51,7 +64,7 @@ export default async function ContactPage() {
                 </dd>
               </div>
             ))}
-            {rows.length === 0 && <p className="py-6 text-concrete">Contact details coming soon.</p>}
+            {rows.length === 0 && <p className="py-6 text-concrete">No contact details are currently listed.</p>}
           </dl>
         </Reveal>
         <Reveal delay={120}>
@@ -73,7 +86,7 @@ export default async function ContactPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-concrete">Follow links coming soon.</p>
+            <p className="text-concrete">No social links are currently listed.</p>
           )}
         </Reveal>
       </div>

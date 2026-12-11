@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ProductFull } from "@/lib/data";
 import { formatMoney } from "@/lib/format";
+import { displayProductCopy } from "@/lib/store-copy";
 
-export default function ProductCard({ product, currency }: { product: ProductFull; currency: string }) {
+export default function ProductCard({ product: sourceProduct, currency }: { product: ProductFull; currency: string }) {
+  const product = displayProductCopy(sourceProduct);
   const [first, second] = product.images;
   return (
     <Link href={`/product/${product.slug}`} className="group block">
@@ -45,9 +47,11 @@ export default function ProductCard({ product, currency }: { product: ProductFul
       <div className="mt-4 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="truncate text-[0.8rem] font-medium uppercase tracking-[0.18em]">{product.name}</h3>
-          <p className="mt-1.5 text-[0.65rem] uppercase tracking-[0.2em] text-concrete">
-            {product.categoryName ?? "NØCHD"}
-          </p>
+          {product.categoryName && (
+            <p className="mt-1.5 text-[0.65rem] uppercase tracking-[0.2em] text-concrete">
+              {product.categoryName}
+            </p>
+          )}
         </div>
         <p className="shrink-0 text-[0.8rem] tracking-[0.1em]">{formatMoney(product.price, currency)}</p>
       </div>

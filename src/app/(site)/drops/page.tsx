@@ -3,15 +3,25 @@ import Link from "next/link";
 import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
 import { getSettings, listDrops } from "@/lib/data";
+import { displayDropCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
+const pageTitle = "DROPS — 5HIFT";
+const pageDescription = "Explore 5HIFT releases and the pieces associated with each drop.";
 export const metadata: Metadata = {
-  title: "Drops",
-  description: "NØCHD™ drops — limited releases, archived in order.",
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  openGraph: {
+    title: pageTitle,
+    description: pageDescription,
+    siteName: "5HIFT",
+    type: "website",
+  },
 };
 
 export default async function DropsPage() {
   const [s, drops] = await Promise.all([getSettings(), listDrops({ published: true })]);
+  const publicDrops = drops.map(displayDropCopy);
 
   return (
     <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
@@ -19,19 +29,19 @@ export default async function DropsPage() {
 
       <div className="anim-up flex flex-wrap items-end justify-between gap-8">
         <div>
-          <p className="label">Release Archive</p>
+          <p className="label">5HIFT Releases</p>
           <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Drops</h1>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-concrete">
-          Each drop is a closed chapter — a small set of pieces released together, in order.
+          Browse releases and the pieces associated with each drop.
         </p>
       </div>
 
-      {drops.length === 0 ? (
+      {publicDrops.length === 0 ? (
         <div className="py-32 text-center">
-          <p className="text-xl uppercase tracking-[0.2em]">The next drop is being prepared</p>
+          <p className="text-xl uppercase tracking-[0.2em]">No published drops</p>
           <p className="mx-auto mt-4 max-w-sm text-sm text-concrete">
-            Nothing is public yet. Subscribe to the newsletter and the release reaches you first.
+            Explore products in the shop while you browse the release archive.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/shop" className="btn-primary">Shop everything</Link>
@@ -40,7 +50,7 @@ export default async function DropsPage() {
         </div>
       ) : (
         <div className="mt-14 space-y-4">
-          {drops.map((d, i) => (
+          {publicDrops.map((d, i) => (
             <Reveal key={d.id} delay={i * 60}>
               <Link
                 href={`/drops/${d.slug}`}
@@ -94,7 +104,7 @@ export default async function DropsPage() {
 
       <div className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
         <p className="max-w-md text-sm leading-relaxed text-concrete">
-          Drop pieces stay in the shop after the release. Browse the full catalogue anytime.
+          Browse products in the shop.
         </p>
         <Link href="/shop" className="btn-primary">Shop all</Link>
       </div>

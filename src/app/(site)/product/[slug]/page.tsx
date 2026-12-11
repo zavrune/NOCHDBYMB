@@ -5,6 +5,12 @@ import BackToShop from "@/components/site/BackToShop";
 import ProductView from "@/components/site/ProductView";
 import ProductCard from "@/components/site/ProductCard";
 import { getCategories, getProductBy, getPublicWilayas, getPublishedDropForProduct, getSettings, listProducts } from "@/lib/data";
+import {
+  displayCategoryCopy,
+  displayDropReferenceCopy,
+  displayProductCopy,
+  productMetadataCopy,
+} from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -13,20 +19,33 @@ type Params = { slug: string };
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProductBy("slug", slug);
-  if (!p || !p.published) return { title: "Not found" };
+  if (!p || !p.published) {
+    return {
+      title: { absolute: "Product not found — 5HIFT" },
+      description: "This product is unavailable.",
+    };
+  }
+  const metadata = productMetadataCopy(p);
   return {
-    title: p.name,
-    description: p.description.slice(0, 160) || undefined,
-    openGraph: { images: p.images[0] ? [p.images[0]] : undefined },
+    title: { absolute: metadata.title },
+    description: metadata.description,
+    openGraph: {
+      title: metadata.title,
+      description: metadata.description,
+      siteName: "5HIFT",
+      type: "website",
+      images: p.images[0] ? [p.images[0]] : undefined,
+    },
   };
 }
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const product = await getProductBy("slug", slug);
-  if (!product || !product.published) notFound();
+  const storedProduct = await getProductBy("slug", slug);
+  if (!storedProduct || !storedProduct.published) notFound();
+  const product = displayProductCopy(storedProduct);
 
-  const [s, wilayas, related, cats, drop] = await Promise.all([
+  const [s, wilayas, related, cats, storedDrop] = await Promise.all([
     getSettings(),
     getPublicWilayas(),
     listProducts({ published: true, limit: 5, sort: "newest" }),
@@ -34,7 +53,9 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     getPublishedDropForProduct(product.id),
   ]);
   const more = related.filter((r) => r.id !== product.id).slice(0, 4);
-  const category = product.categoryId ? cats.find((c) => c.id === product.categoryId) : undefined;
+  const storedCategory = product.categoryId ? cats.find((c) => c.id === product.categoryId) : undefined;
+  const category = storedCategory ? displayCategoryCopy(storedCategory) : undefined;
+  const drop = storedDrop ? displayDropReferenceCopy(storedDrop) : null;
 
   return (
     <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
@@ -89,7 +110,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
       {more.length > 0 && (
         <section className="mt-32 border-t border-line pt-16">
-          <h2 className="mb-10 text-2xl font-semibold uppercase tracking-[0.14em] md:text-3xl">More from NØCHD</h2>
+          <h2 className="mb-10 text-2xl font-semibold uppercase tracking-[0.14em] md:text-3xl">More to explore</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
             {more.map((p) => (
               <ProductCard key={p.id} product={p} currency={s.currency} />

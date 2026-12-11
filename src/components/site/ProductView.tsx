@@ -122,7 +122,7 @@ export default function ProductView({
 
       {/* Info */}
       <div className="lg:sticky lg:top-32 lg:self-start">
-        <p className="label">{product.category ?? "NØCHD™"}</p>
+        {product.category && <p className="label">{product.category}</p>}
         <h1 className="mt-3 text-3xl font-semibold uppercase leading-tight tracking-[0.1em] md:text-4xl">{product.name}</h1>
         <p className="mt-5 text-2xl tracking-[0.06em]">{formatMoney(product.price, currency)}</p>
 

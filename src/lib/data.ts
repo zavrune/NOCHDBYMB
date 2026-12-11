@@ -65,7 +65,7 @@ export function ensureSchema() {
 let seedPromise: Promise<void> | null = null;
 
 /**
- * Creates DROP_001 — AFTER DARK from the three existing hero pieces.
+ * Creates the initial 5HIFT drop from the three existing products.
  * Runs only while every one of them is present, so it never creates
  * duplicate products; it links the products that already exist.
  */
@@ -97,9 +97,8 @@ async function seedFirstDrop() {
       .values({
         slug: "drop-001",
         name: "DROP_001",
-        subtitle: "AFTER DARK",
-        description:
-          "The first release. Heavyweight silhouettes cut for the hours that belong to you — oversized hoodie, oversized tee, baggy pants. Made in limited quantities, made to be worn after dark.",
+        subtitle: "PRODUCTS",
+        description: "Explore the products included in this 5HIFT release.",
         coverImage: cover?.url ?? "",
         published: true,
         sortOrder: 0,

@@ -5,6 +5,7 @@ import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getDropBy, getSettings, listDrops } from "@/lib/data";
+import { displayDropCopy, dropMetadataCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -13,20 +14,36 @@ type Params = { slug: string };
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const drop = await getDropBy("slug", slug);
-  if (!drop || !drop.published) return { title: "Not found" };
+  if (!drop || !drop.published) {
+    return {
+      title: { absolute: "Drop not found — 5HIFT" },
+      description: "This 5HIFT release is unavailable.",
+    };
+  }
+
+  const metadata = dropMetadataCopy(drop);
+
   return {
-    title: `${drop.name} — ${drop.subtitle}`.replace(/ — $/, ""),
-    description: drop.description.slice(0, 160) || undefined,
-    openGraph: { images: drop.coverImage ? [drop.coverImage] : undefined },
+    title: { absolute: metadata.title },
+    description: metadata.description,
+    openGraph: {
+      title: metadata.title,
+      description: metadata.description,
+      siteName: "5HIFT",
+      type: "website",
+      images: drop.coverImage ? [drop.coverImage] : undefined,
+    },
   };
 }
 
 export default async function DropPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const drop = await getDropBy("slug", slug);
-  if (!drop || !drop.published) notFound();
+  const storedDrop = await getDropBy("slug", slug);
+  if (!storedDrop || !storedDrop.published) notFound();
+  const drop = displayDropCopy(storedDrop);
 
-  const [s, all] = await Promise.all([getSettings(), listDrops({ published: true })]);
+  const [s, storedDrops] = await Promise.all([getSettings(), listDrops({ published: true })]);
+  const all = storedDrops.map(displayDropCopy);
   const products = drop.products.filter((p) => p.published);
   const index = all.findIndex((d) => d.id === drop.id);
   const next = index >= 0 ? all[index + 1] ?? null : null;
@@ -55,7 +72,7 @@ export default async function DropPage({ params }: { params: Promise<Params> }) 
             <span>/</span>
             <span className="text-bone">{drop.name}</span>
           </nav>
-          <p className="anim-up label text-bone/70">{drop.name}</p>
+          <p className="anim-up label text-bone/70">5HIFT Drop</p>
           <h1 className="anim-up mt-4 text-[clamp(2.4rem,8vw,6rem)] font-semibold uppercase leading-[0.95] tracking-[0.02em]" style={{ animationDelay: "0.15s" }}>
             {drop.subtitle || drop.name}
           </h1>
