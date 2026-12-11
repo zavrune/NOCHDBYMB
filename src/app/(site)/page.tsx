@@ -1,271 +1,250 @@
 import Link from "next/link";
-import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import NewsletterForm from "@/components/site/NewsletterForm";
-import { getCategories, getSettings, listDrops, listProducts } from "@/lib/data";
+import { getCategories, getSettings, listProducts, type ProductFull } from "@/lib/data";
+import { formatMoney } from "@/lib/format";
+
+function HomeProductCard({ product, currency }: { product: ProductFull; currency: string }) {
+  const [first, second] = product.images;
+
+  return (
+    <Link href={`/product/${product.slug}`} className="group block">
+      <div className="relative aspect-[4/5] overflow-hidden bg-panel">
+        {first ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={first}
+            alt={product.name}
+            loading="lazy"
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] ${
+              second ? "group-hover:opacity-0" : ""
+            }`}
+          />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center text-[0.65rem] uppercase tracking-[0.25em] text-concrete">
+            No image
+          </div>
+        )}
+        {second && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={second}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
+          />
+        )}
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          {product.categoryName && (
+            <span className="max-w-[70%] bg-ink/90 px-3 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-bone backdrop-blur-sm">
+              {product.categoryName}
+            </span>
+          )}
+          {!product.inStock ? (
+            <span className="bg-ink/90 px-3 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-bone backdrop-blur-sm">
+              Sold out
+            </span>
+          ) : product.totalStock <= 5 ? (
+            <span className="bg-bone px-3 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-ink">
+              Last pieces
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 className="truncate text-[0.8rem] font-medium uppercase tracking-[0.13em]">{product.name}</h3>
+          {product.categoryName && <p className="mt-1.5 text-[0.62rem] uppercase tracking-[0.18em] text-concrete">{product.categoryName}</p>}
+        </div>
+        <p className="shrink-0 text-[0.78rem] tracking-[0.04em]">{formatMoney(product.price, currency)}</p>
+      </div>
+      {product.sizes.length > 0 && (
+        <p className="mt-2 flex flex-wrap gap-x-2.5 text-[0.6rem] uppercase tracking-[0.16em]">
+          {product.sizes.map((size) => (
+            <span key={size.size} className={size.stock > 0 ? "text-bone/75" : "text-concrete/55 line-through"}>
+              {size.size}
+            </span>
+          ))}
+        </p>
+      )}
+    </Link>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [s, featured, newest, all, drops, cats] = await Promise.all([
+  const [s, featured, newest, all, cats] = await Promise.all([
     getSettings(),
     listProducts({ published: true, featured: true, limit: 4 }),
     listProducts({ published: true, sort: "newest", limit: 4 }),
     listProducts({ published: true, limit: 1 }),
-    listDrops({ published: true }),
     getCategories(),
   ]);
   const hasProducts = all.length > 0;
-  const latestDrop = drops[0] ?? null;
-  const marquee = `${s.brand_name} — AFTER DARK — ${s.category_label} — ${s.established} — `;
+  const heroProduct = [...featured, ...newest].find((product) => Boolean(product.images[0])) ?? null;
+  const heroCategory = cats.find((category) => Boolean(category.imageUrl)) ?? null;
+  const heroImage = heroProduct?.images[0] ?? heroCategory?.imageUrl ?? null;
+  const heroHref = heroProduct
+    ? `/product/${heroProduct.slug}`
+    : heroCategory
+      ? `/categories/${heroCategory.slug}`
+      : null;
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-14 pt-32 md:px-10 md:pb-20">
-        {s.hero_image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.hero_image} alt="" className="hero-img absolute inset-0 h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-ink/55" />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-
-        <div className="relative mx-auto w-full max-w-[1500px]">
-          <p className="anim-up label text-bone/70" style={{ animationDelay: "0.3s" }}>
-            {s.category_label} &nbsp;·&nbsp; {s.established}
-          </p>
-          <h1
-            className="anim-up mt-6 max-w-5xl text-[clamp(2.4rem,7.5vw,6.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.01em]"
-            style={{ animationDelay: "0.5s" }}
-          >
-            {s.hero_headline}
-          </h1>
-          <p className="anim-up mt-6 max-w-md text-sm leading-relaxed text-bone/75" style={{ animationDelay: "0.8s" }}>
-            {s.hero_subtext}
-          </p>
-          <div className="anim-up mt-10 flex items-center gap-8" style={{ animationDelay: "1s" }}>
-            <Link href="/shop" className="btn-primary">
-              {s.hero_cta} <span aria-hidden>→</span>
-            </Link>
-            <Link href="/about" className="hidden text-[0.72rem] uppercase tracking-[0.28em] text-bone/70 underline-offset-8 hover:text-bone hover:underline sm:block">
-              Our story
-            </Link>
+      <section className="border-b border-line px-5 pb-14 pt-28 md:px-10 md:pb-20 md:pt-36">
+        <div className={`mx-auto grid max-w-[1500px] gap-8 md:items-center md:gap-14 ${heroImage ? "md:grid-cols-[0.82fr_1.18fr]" : ""}`}>
+          <div className="max-w-2xl py-4 md:py-12">
+            <p className="label">5HIFT · Multi-brand streetwear</p>
+            <h1 className="mt-6 max-w-3xl text-[clamp(2.8rem,7vw,6.25rem)] font-semibold leading-[0.94] tracking-[-0.055em]">
+              Shop streetwear from multiple brands.
+            </h1>
+            <p className="mt-6 max-w-lg text-[0.98rem] leading-[1.8] text-concrete md:text-lg">
+              Discover featured pieces, new arrivals and categories from across the store.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/shop" className="btn-primary">Shop all</Link>
+              <Link href="#categories" className="btn-ghost">Browse categories</Link>
+            </div>
           </div>
-        </div>
 
-        <div className="absolute bottom-8 right-6 hidden h-16 w-px bg-bone/20 md:block md:right-10">
-          <div className="scroll-line h-full w-full bg-bone" />
+          {heroImage && heroHref && (
+            <Link
+              href={heroHref}
+              aria-label={heroProduct ? `Shop ${heroProduct.name}` : `Browse ${heroCategory?.name ?? "category"}`}
+              className="group relative block aspect-[4/5] max-h-[760px] overflow-hidden bg-panel md:aspect-[5/4]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={heroImage}
+                alt={heroProduct?.name ?? heroCategory?.name ?? ""}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.025]"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 bg-gradient-to-t from-ink/95 via-ink/75 to-transparent px-5 pb-5 pt-20 md:px-7 md:pb-7">
+                <div className="min-w-0">
+                  <p className="label">{heroProduct ? "Featured piece" : "Shop category"}</p>
+                  <p className="mt-2 truncate text-sm font-semibold uppercase tracking-[0.12em] md:text-base">
+                    {heroProduct?.name ?? heroCategory?.name}
+                  </p>
+                  {heroProduct?.categoryName && <p className="mt-1 text-xs text-concrete">{heroProduct.categoryName}</p>}
+                </div>
+                {heroProduct && <p className="shrink-0 text-sm font-medium">{formatMoney(heroProduct.price, s.currency)}</p>}
+              </div>
+            </Link>
+          )}
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <div className="overflow-hidden border-y border-line py-4" aria-hidden>
-        <div className="marquee-track flex w-max whitespace-nowrap text-[0.7rem] uppercase tracking-[0.5em] text-concrete">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="pr-6">
-              {marquee.repeat(2)}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* FEATURED */}
-      {featured.length > 0 && (
-        <section className="mx-auto max-w-[1500px] px-5 py-24 md:px-10 md:py-32">
+      {cats.length > 0 && (
+        <section id="categories" className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
           <Reveal>
-            <div className="mb-12 flex items-end justify-between">
+            <div className="mb-8 flex items-end justify-between gap-6 md:mb-10">
               <div>
-                <p className="label">Selected</p>
-                <h2 className="mt-3 text-3xl font-semibold uppercase tracking-[0.12em] md:text-5xl">Featured</h2>
+                <p className="label">Explore the store</p>
+                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em] md:text-4xl">Shop by category</h2>
               </div>
-              <Link href="/shop" className="text-[0.72rem] uppercase tracking-[0.28em] text-bone/70 underline-offset-8 hover:text-bone hover:underline">
-                View all
+              <Link href="/categories" className="shrink-0 text-[0.68rem] uppercase tracking-[0.2em] text-concrete underline-offset-4 hover:text-bone hover:underline">
+                All categories <span aria-hidden>↗</span>
               </Link>
             </div>
           </Reveal>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
-            {featured.map((p, i) => (
-              <Reveal key={p.id} delay={i * 90}>
-                <ProductCard product={p} currency={s.currency} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
+            {cats.map((category, i) => (
+              <Reveal key={category.id} delay={i * 50}>
+                <Link href={`/categories/${category.slug}`} className="group block">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-panel">
+                    {category.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={category.imageUrl}
+                        alt={category.name}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 grid place-items-center px-4 text-center">
+                        <span className="text-[clamp(1rem,2vw,1.6rem)] font-medium uppercase tracking-[0.08em] text-bone/30">{category.name}</span>
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink/95 via-ink/65 to-transparent px-4 pb-4 pt-14">
+                      <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-bone md:text-base">{category.name}</h3>
+                      <span className="text-lg text-bone transition-transform duration-300 group-hover:translate-x-1" aria-hidden>↗</span>
+                    </div>
+                  </div>
+                </Link>
               </Reveal>
             ))}
+          </div>
+        </section>
+      )}
+
+      {featured.length > 0 && (
+        <section className="border-y border-line bg-panel/55">
+          <div className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
+            <Reveal>
+              <div className="mb-9 flex items-end justify-between gap-6 md:mb-12">
+                <div>
+                  <p className="label">The selection</p>
+                  <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em] md:text-4xl">Featured products</h2>
+                </div>
+                <Link href="/shop" className="shrink-0 text-[0.68rem] uppercase tracking-[0.2em] text-concrete underline-offset-4 hover:text-bone hover:underline">
+                  View all <span aria-hidden>↗</span>
+                </Link>
+              </div>
+            </Reveal>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 lg:gap-x-6">
+              {featured.map((product, i) => (
+                <Reveal key={product.id} delay={i * 60}>
+                  <HomeProductCard product={product} currency={s.currency} />
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {!hasProducts && (
-        <section className="mx-auto max-w-[1500px] px-5 py-32 text-center md:px-10">
-          <Reveal>
-            <p className="label">Collection</p>
-            <h2 className="mt-4 text-3xl font-semibold uppercase tracking-[0.12em] md:text-5xl">The first drop is coming</h2>
-            <p className="mx-auto mt-5 max-w-md text-sm text-concrete">
-              Pieces are being finished after dark. Subscribe below to hear first.
-            </p>
-          </Reveal>
+        <section className="mx-auto max-w-[1500px] px-5 py-20 text-center md:px-10 md:py-28">
+          <p className="label">Store catalogue</p>
+          <h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] md:text-5xl">New products will appear here.</h2>
+          <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-concrete">
+            Browse the available categories or check back when new items are listed.
+          </p>
+          {cats.length > 0 && <Link href="#categories" className="btn-ghost mt-8">Browse categories</Link>}
         </section>
       )}
 
-
-      {/* LATEST DROP */}
-      {latestDrop && (
-        <section className="border-y border-line">
-          <div className="mx-auto grid max-w-[1500px] md:grid-cols-2">
-            <Link
-              href={`/drops/${latestDrop.slug}`}
-              className="group relative aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[680px]"
-            >
-              {latestDrop.coverImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={latestDrop.coverImage}
-                  alt={`${latestDrop.name} — ${latestDrop.subtitle}`}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[2000ms] group-hover:scale-105"
-                />
-              ) : (
-                <span className="absolute inset-0 bg-panel" />
-              )}
-              <span className="absolute inset-0 bg-ink/25" />
-            </Link>
-            <div className="flex flex-col justify-center px-6 py-20 md:px-16 lg:px-24">
-              <Reveal>
-                <p className="label">Current Drop · {latestDrop.name}</p>
-                <h2 className="mt-5 text-3xl font-semibold uppercase leading-[1.05] tracking-[0.06em] md:text-5xl">
-                  {latestDrop.subtitle || latestDrop.name}
-                </h2>
-                {latestDrop.description && (
-                  <p className="mt-8 max-w-md text-[0.95rem] leading-[1.9] text-bone/75">{latestDrop.description}</p>
-                )}
-                {latestDrop.products.length > 0 && (
-                  <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-[0.65rem] uppercase tracking-[0.2em] text-concrete">
-                    {latestDrop.products.slice(0, 4).map((p) => (
-                      <Link key={p.id} href={`/product/${p.slug}`} className="hover:text-bone">
-                        {p.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                <div className="mt-10 flex flex-wrap gap-3">
-                  <Link href={`/drops/${latestDrop.slug}`} className="btn-primary">
-                    Enter the drop
-                  </Link>
-                  {drops.length > 1 && (
-                    <Link href="/drops" className="btn-ghost">
-                      All drops
-                    </Link>
-                  )}
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* STORY */}
-      <section className="border-y border-line">
-        <div className="mx-auto grid max-w-[1500px] md:grid-cols-2">
-          <div className="relative aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[720px]">
-            {s.story_preview_image && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.story_preview_image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-            )}
-          </div>
-          <div className="flex flex-col justify-center px-6 py-20 md:px-16 lg:px-24">
-            <Reveal>
-              <p className="label">The Concept</p>
-              <h2 className="mt-5 text-3xl font-semibold uppercase leading-[1.05] tracking-[0.06em] md:text-5xl">
-                {s.story_preview_title}
-              </h2>
-              <p className="mt-8 max-w-md text-[0.95rem] leading-[1.9] text-bone/75">{s.story_preview_text}</p>
-              <Link href="/about" className="btn-ghost mt-10">
-                Read the story
-              </Link>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* NEW ARRIVALS */}
       {newest.length > 0 && (
-        <section className="mx-auto max-w-[1500px] px-5 py-24 md:px-10 md:py-32">
+        <section className="mx-auto max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
           <Reveal>
-            <div className="mb-12 flex items-end justify-between">
+            <div className="mb-9 flex items-end justify-between gap-6 md:mb-12">
               <div>
-                <p className="label">Just landed</p>
-                <h2 className="mt-3 text-3xl font-semibold uppercase tracking-[0.12em] md:text-5xl">New Arrivals</h2>
+                <p className="label">Recently added</p>
+                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em] md:text-4xl">New arrivals</h2>
               </div>
-              <Link href="/shop?sort=newest" className="text-[0.72rem] uppercase tracking-[0.28em] text-bone/70 underline-offset-8 hover:text-bone hover:underline">
-                Shop all
+              <Link href="/shop?sort=newest" className="shrink-0 text-[0.68rem] uppercase tracking-[0.2em] text-concrete underline-offset-4 hover:text-bone hover:underline">
+                Shop all <span aria-hidden>↗</span>
               </Link>
             </div>
           </Reveal>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
-            {newest.map((p, i) => (
-              <Reveal key={p.id} delay={i * 90}>
-                <ProductCard product={p} currency={s.currency} />
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 lg:gap-x-6">
+            {newest.map((product, i) => (
+              <Reveal key={product.id} delay={i * 60}>
+                <HomeProductCard product={product} currency={s.currency} />
               </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* EDITORIAL */}
-      <section className="mx-auto grid max-w-[1500px] gap-4 px-5 pb-24 md:grid-cols-2 md:gap-6 md:px-10 md:pb-32">
-        {[
-          { img: s.editorial_image_1, cap: s.editorial_caption_1, offset: "" },
-          { img: s.editorial_image_2, cap: s.editorial_caption_2, offset: "md:mt-24" },
-        ].map((e, i) => (
-          <Reveal key={i} delay={i * 120} className={e.offset}>
-            <figure className="relative aspect-[3/4] overflow-hidden bg-panel">
-              {e.img && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={e.img} alt={e.cap} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[2000ms] hover:scale-105" />
-              )}
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-6 text-[0.72rem] uppercase tracking-[0.3em]">
-                {e.cap}
-              </figcaption>
-            </figure>
-          </Reveal>
-        ))}
-      </section>
-
-
-      {/* CATEGORIES */}
-      {cats.length > 0 && (
-        <section className="mx-auto max-w-[1500px] px-5 pb-24 md:px-10 md:pb-32">
-          <Reveal>
-            <div className="mb-8 flex items-end justify-between border-t border-line pt-10">
-              <div>
-                <p className="label">Browse</p>
-                <h2 className="mt-3 text-2xl font-semibold uppercase tracking-[0.12em] md:text-4xl">Categories</h2>
-              </div>
-              <Link href="/categories" className="text-[0.72rem] uppercase tracking-[0.28em] text-bone/70 underline-offset-8 hover:text-bone hover:underline">
-                View all
-              </Link>
-            </div>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="flex flex-wrap gap-2">
-              {cats.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/categories/${c.slug}`}
-                  className="border border-line px-5 py-3 text-[0.68rem] uppercase tracking-[0.22em] text-bone/75 transition-colors hover:border-bone hover:text-bone"
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-      )}
-
-      {/* NEWSLETTER */}
-      <section className="relative border-t border-line px-5 py-28 text-center md:px-10 md:py-36">
+      <section className="border-t border-line bg-panel/55 px-5 py-16 text-center md:px-10 md:py-24">
         <Reveal>
-          <p className="label">Newsletter</p>
-          <h2 className="mt-4 text-3xl font-semibold uppercase tracking-[0.14em] md:text-5xl">{s.newsletter_title}</h2>
-          <p className="mx-auto mb-10 mt-5 max-w-md text-sm text-concrete">{s.newsletter_text}</p>
+          <p className="label">Store updates</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] md:text-5xl">Stay up to date.</h2>
+          <p className="mx-auto mb-8 mt-4 max-w-md text-sm leading-relaxed text-concrete">
+            Get updates on new arrivals and store news.
+          </p>
           <NewsletterForm />
         </Reveal>
       </section>

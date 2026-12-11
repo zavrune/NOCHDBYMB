@@ -28,7 +28,7 @@ export default function NewsletterForm() {
   }
 
   if (state === "done") {
-    return <p className="text-sm uppercase tracking-[0.25em]">You&apos;re in. See you after dark.</p>;
+    return <p className="text-sm uppercase tracking-[0.25em]">You&apos;re subscribed. Thank you.</p>;
   }
 
   return (

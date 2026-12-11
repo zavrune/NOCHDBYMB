@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
   { href: "/shop", label: "Shop" },
@@ -27,8 +27,14 @@ export default function Header({
   announcement: string | null;
 }) {
   const pathname = usePathname();
+  const isHomePage = pathname === "/";
+  const displayBrandName = isHomePage ? "5HIFT" : brandName;
+  const displayLogoUrl = isHomePage ? "" : logoUrl;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -44,6 +50,42 @@ export default function Header({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (open) closeButtonRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const closeMenu = () => {
+    setOpen(false);
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  };
   const solid = scrolled || open || pathname !== "/";
 
   return (
@@ -61,14 +103,14 @@ export default function Header({
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          aria-label={`${brandName} — home`}
+          aria-label={`${displayBrandName} — home`}
           className="relative z-50"
         >
-          {logoUrl ? (
+          {displayLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={brandName} className="h-7 w-auto md:h-8" />
+            <img src={displayLogoUrl} alt={displayBrandName} className="h-7 w-auto md:h-8" />
           ) : (
-            <span className="text-lg font-semibold tracking-[0.35em] md:text-xl">{brandName}</span>
+            <span className="text-lg font-semibold tracking-[0.35em] md:text-xl">{displayBrandName}</span>
           )}
         </Link>
 
@@ -93,11 +135,13 @@ export default function Header({
         </nav>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="relative z-50 flex h-10 w-10 flex-col items-end justify-center gap-[7px] md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           <span className={`h-px w-7 bg-bone transition-transform duration-300 ${open ? "translate-y-[4px] rotate-45" : ""}`} />
           <span className={`h-px bg-bone transition-all duration-300 ${open ? "w-7 -translate-y-[4px] -rotate-45" : "w-4"}`} />
@@ -105,10 +149,25 @@ export default function Header({
       </div>
 
       <div
-        className={`fixed inset-0 z-40 flex flex-col justify-center overflow-y-auto bg-ink px-8 py-24 transition-all duration-500 md:hidden ${
+        ref={drawerRef}
+        id="mobile-navigation"
+        role="dialog"
+        aria-modal={open}
+        aria-label="Mobile navigation"
+        aria-hidden={!open}
+        className={`fixed inset-0 z-[60] flex flex-col justify-center overflow-y-auto bg-ink px-8 py-24 transition-all duration-500 md:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={closeMenu}
+          aria-label="Close navigation menu"
+          className="absolute right-5 top-5 grid h-12 w-12 place-items-center border border-line bg-ink text-3xl leading-none text-bone transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
         <nav className="flex flex-col gap-7" aria-label="Mobile">
           {LINKS.map((l, i) => (
             <Link
@@ -124,7 +183,9 @@ export default function Header({
             </Link>
           ))}
         </nav>
-        <p className="label mt-14 max-w-xs leading-relaxed">Some parts of us only exist after dark.</p>
+        <p className="label mt-14 max-w-xs leading-relaxed">
+          {isHomePage ? "Shop streetwear from multiple brands." : "Some parts of us only exist after dark."}
+        </p>
       </div>
     </header>
   );
