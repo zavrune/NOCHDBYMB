@@ -6,8 +6,8 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0A",
-  colorScheme: "dark",
+  themeColor: "#FBFAF8",
+  colorScheme: "light",
 };
 
 export async function generateMetadata(): Promise<Metadata> {

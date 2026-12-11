@@ -54,7 +54,7 @@ export default function ProductView({
   const images = product.images;
 
   const stockLabel = soldOut
-    ? { text: "Sold out", cls: "text-[#d9776b]" }
+    ? { text: "Sold out", cls: "text-danger" }
     : selected
       ? selected.stock <= 3
         ? { text: `Only ${selected.stock} left in ${selected.size}`, cls: "text-bone" }
@@ -163,7 +163,7 @@ export default function ProductView({
               );
             })}
           </div>
-          {hint && !size && <p className="mt-3 text-xs text-[#d9776b]">Please select a size to continue.</p>}
+          {hint && !size && <p className="mt-3 text-xs text-danger">Please select a size to continue.</p>}
         </div>
 
         <button

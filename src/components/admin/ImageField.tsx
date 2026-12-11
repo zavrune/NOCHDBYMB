@@ -75,7 +75,7 @@ export default function ImageField({
                 Remove
               </button>
             )}
-            {error && <span className="text-xs text-[#e08b80]">{error}</span>}
+            {error && <span className="text-xs text-danger">{error}</span>}
           </div>
         </div>
       </div>

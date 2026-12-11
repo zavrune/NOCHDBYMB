@@ -75,7 +75,7 @@ export default async function CategoriesPage() {
                         Assign products
                       </Link>
                       <ConfirmForm action={deleteCategoryAction.bind(null, c.id)} message={`Delete category "${c.name}"?`}>
-                        <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-[#e08b80]">Delete</button>
+                        <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-danger">Delete</button>
                       </ConfirmForm>
                     </div>
                   </div>

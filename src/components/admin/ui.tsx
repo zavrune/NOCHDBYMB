@@ -34,7 +34,7 @@ export function Toggle({ label, name, checked, hint }: { label: string; name: st
   return (
     <label className="flex cursor-pointer items-start gap-3">
       <input type="hidden" name={name} value="false" />
-      <input type="checkbox" name={name} value="true" defaultChecked={checked} className="mt-1 h-4 w-4 accent-[#f2f0e8]" />
+      <input type="checkbox" name={name} value="true" defaultChecked={checked} className="mt-1 h-4 w-4 accent-bone" />
       <span>
         <span className="block text-sm">{label}</span>
         {hint && <span className="block text-xs text-concrete">{hint}</span>}
@@ -63,11 +63,11 @@ export function PageTitle({ title, children }: { title: string; children?: React
 }
 
 export const STATUS_STYLES: Record<string, string> = {
-  new: "border-[#d9b25c] text-[#d9b25c]",
-  confirmed: "border-[#6fa8dc] text-[#6fa8dc]",
-  shipped: "border-[#b48ede] text-[#b48ede]",
-  completed: "border-[#7fbf7a] text-[#7fbf7a]",
-  cancelled: "border-[#c4574a] text-[#c4574a]",
+  new: "border-status-new text-status-new",
+  confirmed: "border-status-confirmed text-status-confirmed",
+  shipped: "border-status-shipped text-status-shipped",
+  completed: "border-status-completed text-status-completed",
+  cancelled: "border-status-cancelled text-status-cancelled",
 };
 
 export function StatusBadge({ status }: { status: string }) {

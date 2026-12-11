@@ -124,7 +124,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
   const inv = (k: string) => ({ "aria-invalid": Boolean(err(k)), "data-error": Boolean(err(k)) }) as const;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Order form">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-bone/80 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Order form">
       <button type="button" aria-label="Close" className="absolute inset-0 cursor-default" onClick={onClose} />
       <div ref={panelRef} className="modal-in relative max-h-[96svh] w-full overflow-y-auto border border-line bg-ink sm:max-w-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-ink px-6 py-4">
@@ -199,26 +199,26 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
                   </button>
                 ))}
               </div>
-              {err("size") && <p className="mt-2 text-xs text-[#d9776b]">{err("size")}</p>}
+              {err("size") && <p className="mt-2 text-xs text-danger">{err("size")}</p>}
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <FieldLabel en="First name" ar="الاسم" htmlFor="o-first" />
                 <input id="o-first" className="field" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={60} {...inv("firstName")} />
-                {err("firstName") && <p className="mt-1.5 text-xs text-[#d9776b]">{err("firstName")}</p>}
+                {err("firstName") && <p className="mt-1.5 text-xs text-danger">{err("firstName")}</p>}
               </div>
               <div>
                 <FieldLabel en="Last name" ar="اللقب" htmlFor="o-last" />
                 <input id="o-last" className="field" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={60} {...inv("lastName")} />
-                {err("lastName") && <p className="mt-1.5 text-xs text-[#d9776b]">{err("lastName")}</p>}
+                {err("lastName") && <p className="mt-1.5 text-xs text-danger">{err("lastName")}</p>}
               </div>
             </div>
 
             <div className="mt-5">
               <FieldLabel en="Phone number" ar="رقم الهاتف" htmlFor="o-phone" />
               <input id="o-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="05 / 06 / 07 …" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={25} {...inv("phone")} />
-              {err("phone") && <p className="mt-1.5 text-xs text-[#d9776b]">{err("phone")}</p>}
+              {err("phone") && <p className="mt-1.5 text-xs text-danger">{err("phone")}</p>}
             </div>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -242,12 +242,12 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
                     );
                   })}
                 </select>
-                {err("wilayaCode") && <p className="mt-1.5 text-xs text-[#d9776b]">{err("wilayaCode")}</p>}
+                {err("wilayaCode") && <p className="mt-1.5 text-xs text-danger">{err("wilayaCode")}</p>}
               </div>
               <div>
                 <FieldLabel en="Municipality" ar="البلدية" htmlFor="o-muni" />
                 <input id="o-muni" className="field" autoComplete="address-level2" value={municipality} onChange={(e) => setMunicipality(e.target.value)} maxLength={80} {...inv("municipality")} />
-                {err("municipality") && <p className="mt-1.5 text-xs text-[#d9776b]">{err("municipality")}</p>}
+                {err("municipality") && <p className="mt-1.5 text-xs text-danger">{err("municipality")}</p>}
               </div>
             </div>
 
@@ -295,7 +295,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
                   );
                 })}
               </div>
-              {err("deliveryMethod") && <p className="mt-2 text-xs text-[#d9776b]">{err("deliveryMethod")}</p>}
+              {err("deliveryMethod") && <p className="mt-2 text-xs text-danger">{err("deliveryMethod")}</p>}
             </div>
 
             {/* Summary */}
@@ -317,7 +317,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
             </div>
 
             {serverError && (
-              <p role="alert" className="mt-5 border border-[#c4574a]/60 bg-[#c4574a]/10 p-4 text-sm text-[#e9a79e]">
+              <p role="alert" className="mt-5 border border-danger/60 bg-danger/10 p-4 text-sm text-danger">
                 {serverError}
               </p>
             )}

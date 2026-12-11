@@ -123,8 +123,8 @@ export default function DropForm({
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {error && <p role="alert" className="border border-[#c4574a]/60 bg-[#c4574a]/10 p-4 text-sm text-[#e9a79e]">{error}</p>}
-      {saved && <p role="status" className="border border-[#7fbf7a]/50 bg-[#7fbf7a]/10 p-4 text-sm text-[#a9d6a4]">Drop saved. Changes are live.</p>}
+      {error && <p role="alert" className="border border-danger/60 bg-danger/10 p-4 text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="border border-success/50 bg-success/10 p-4 text-sm text-success">Drop saved. Changes are live.</p>}
 
       <section className="space-y-5 border border-line bg-panel p-6 md:p-8">
         <h2 className="text-sm font-semibold uppercase tracking-[0.22em]">The drop</h2>
@@ -193,7 +193,7 @@ export default function DropForm({
         <label className="flex cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-[#f2f0e8]"
+            className="h-4 w-4 accent-bone"
             checked={f.published}
             onChange={(e) => set("published", e.target.checked)}
           />
@@ -284,13 +284,13 @@ export default function DropForm({
                     <p className="truncate text-sm">{p.name}</p>
                     <p className="text-xs text-concrete">
                       {p.categoryName ?? "No category"}
-                      {!p.published && <span className="text-[#e08b80]"> · hidden</span>}
+                      {!p.published && <span className="text-danger"> · hidden</span>}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
                     <button type="button" onClick={() => move(id, -1)} disabled={i === 0} className="px-2 py-1 text-xs hover:bg-bone/10 disabled:opacity-30" aria-label="Move up">↑</button>
                     <button type="button" onClick={() => move(id, 1)} disabled={i === f.productIds.length - 1} className="px-2 py-1 text-xs hover:bg-bone/10 disabled:opacity-30" aria-label="Move down">↓</button>
-                    <button type="button" onClick={() => remove(id)} className="px-2 py-1 text-sm text-[#e08b80] hover:bg-bone/10" aria-label="Remove from drop">×</button>
+                    <button type="button" onClick={() => remove(id)} className="px-2 py-1 text-sm text-danger hover:bg-bone/10" aria-label="Remove from drop">×</button>
                   </div>
                 </li>
               );
@@ -312,7 +312,7 @@ export default function DropForm({
                     <p className="truncate text-sm">{p.name}</p>
                     <p className="text-xs text-concrete">
                       {p.categoryName ?? "No category"} · {p.price}
-                      {!p.published && <span className="text-[#e08b80]"> · hidden</span>}
+                      {!p.published && <span className="text-danger"> · hidden</span>}
                     </p>
                   </div>
                   <button

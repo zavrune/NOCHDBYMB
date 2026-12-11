@@ -24,7 +24,7 @@ export default async function EditDropPage({ params }: { params: Promise<{ id: s
         <PageTitle title={`Edit · ${d.name}`}>
           <span
             className={`border px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.18em] ${
-              d.published ? "border-[#7fbf7a] text-[#7fbf7a]" : "border-line text-concrete"
+              d.published ? "border-status-completed text-status-completed" : "border-line text-concrete"
             }`}
           >
             {d.published ? "Published" : "Unpublished"}

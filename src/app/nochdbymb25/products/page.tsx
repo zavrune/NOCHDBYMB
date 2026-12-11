@@ -51,12 +51,12 @@ export default async function ProductsPage() {
                 <td className="p-4 text-concrete">{p.categoryName ?? "—"}</td>
                 <td className="whitespace-nowrap p-4">{formatMoney(p.price, s.currency)}</td>
                 <td className="p-4">
-                  <span className={p.inStock ? "" : "text-[#e08b80]"}>{p.totalStock}</span>
+                  <span className={p.inStock ? "" : "text-danger"}>{p.totalStock}</span>
                   <span className="block text-xs text-concrete">{p.sizes.map((z) => `${z.size}:${z.stock}`).join("  ")}</span>
                 </td>
                 <td className="p-4">
                   <form action={toggleProductAction.bind(null, p.id, "published")}>
-                    <button className={`border px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.18em] ${p.published ? "border-[#7fbf7a] text-[#7fbf7a]" : "border-line text-concrete"}`}>
+                    <button className={`border px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.18em] ${p.published ? "border-status-completed text-status-completed" : "border-line text-concrete"}`}>
                       {p.published ? "Live" : "Hidden"}
                     </button>
                   </form>
@@ -72,7 +72,7 @@ export default async function ProductsPage() {
                   <div className="flex items-center gap-4">
                     <Link href={`${ADMIN_PATH}/products/${p.id}`} className="text-[0.65rem] uppercase tracking-[0.18em] hover:underline">Edit</Link>
                     <ConfirmForm action={deleteProductAction.bind(null, p.id)} message={`Delete "${p.name}"? Existing orders keep their details.`}>
-                      <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-[#e08b80]">Delete</button>
+                      <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-danger">Delete</button>
                     </ConfirmForm>
                   </div>
                 </td>

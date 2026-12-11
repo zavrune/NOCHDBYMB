@@ -37,9 +37,9 @@ export default async function DeliveryPage() {
                   <td className="p-3 text-concrete">{String(w.code).padStart(2, "0")}</td>
                   <td className="p-2"><input name={`name_${w.code}`} defaultValue={w.name} className="field !py-2" maxLength={80} /></td>
                   <td className="p-2"><input name={`home_${w.code}`} type="number" min={0} defaultValue={w.homePrice ?? ""} placeholder="—" className="field !w-32 !py-2" /></td>
-                  <td className="p-3"><input type="checkbox" name={`homeOn_${w.code}`} defaultChecked={w.homeEnabled && w.homePrice !== null} className="h-4 w-4 accent-[#f2f0e8]" aria-label={`Home delivery enabled for ${w.name}`} /></td>
+                  <td className="p-3"><input type="checkbox" name={`homeOn_${w.code}`} defaultChecked={w.homeEnabled && w.homePrice !== null} className="h-4 w-4 accent-bone" aria-label={`Home delivery enabled for ${w.name}`} /></td>
                   <td className="p-2"><input name={`desk_${w.code}`} type="number" min={0} defaultValue={w.deskPrice ?? ""} placeholder="—" className="field !w-32 !py-2" /></td>
-                  <td className="p-3"><input type="checkbox" name={`deskOn_${w.code}`} defaultChecked={w.deskEnabled && w.deskPrice !== null} className="h-4 w-4 accent-[#f2f0e8]" aria-label={`Stop desk enabled for ${w.name}`} /></td>
+                  <td className="p-3"><input type="checkbox" name={`deskOn_${w.code}`} defaultChecked={w.deskEnabled && w.deskPrice !== null} className="h-4 w-4 accent-bone" aria-label={`Stop desk enabled for ${w.name}`} /></td>
                 </tr>
               ))}
             </tbody>

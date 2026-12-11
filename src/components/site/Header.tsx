@@ -55,7 +55,7 @@ export default function Header({
       )}
       <div
         className={`flex items-center justify-between px-5 py-5 transition-all duration-500 md:px-10 ${
-          solid ? "border-b border-line bg-ink/90 backdrop-blur-md" : "bg-gradient-to-b from-black/60 to-transparent"
+          solid ? "border-b border-line bg-ink/90 backdrop-blur-md" : "bg-gradient-to-b from-ink/90 to-transparent"
         }`}
       >
         <Link
