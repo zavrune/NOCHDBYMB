@@ -56,7 +56,7 @@ export default function NewsletterForm() {
       <button type="submit" disabled={state === "loading"} className="btn-primary whitespace-nowrap">
         {state === "loading" ? "Sending…" : "Subscribe"}
       </button>
-      {state === "error" && <p className="text-xs text-[#d9776b] sm:basis-full">{error}</p>}
+      {state === "error" && <p className="text-xs text-danger sm:basis-full">{error}</p>}
     </form>
   );
 }

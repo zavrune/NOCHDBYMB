@@ -107,8 +107,8 @@ export default function ProductForm({
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {error && <p role="alert" className="border border-[#c4574a]/60 bg-[#c4574a]/10 p-4 text-sm text-[#e9a79e]">{error}</p>}
-      {saved && <p role="status" className="border border-[#7fbf7a]/50 bg-[#7fbf7a]/10 p-4 text-sm text-[#a9d6a4]">Product saved. It is live on the website.</p>}
+      {error && <p role="alert" className="border border-danger/60 bg-danger/10 p-4 text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="border border-success/50 bg-success/10 p-4 text-sm text-success">Product saved. It is live on the website.</p>}
 
       <section className="space-y-5 border border-line bg-panel p-6 md:p-8">
         <h2 className="text-sm font-semibold uppercase tracking-[0.22em]">Basics</h2>
@@ -169,11 +169,11 @@ export default function ProductForm({
         </div>
         <div className="flex flex-wrap gap-8 pt-2">
           <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" className="h-4 w-4 accent-[#f2f0e8]" checked={f.published} onChange={(e) => set("published", e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4 accent-bone" checked={f.published} onChange={(e) => set("published", e.target.checked)} />
             Published (visible on website)
           </label>
           <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" className="h-4 w-4 accent-[#f2f0e8]" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4 accent-bone" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} />
             Featured on homepage
           </label>
         </div>
@@ -202,7 +202,7 @@ export default function ProductForm({
                 aria-label="Stock"
                 placeholder="Stock"
               />
-              <button type="button" onClick={() => set("sizes", f.sizes.filter((_, j) => j !== i))} className="px-2 text-xl text-concrete hover:text-[#e08b80]" aria-label="Remove size">×</button>
+              <button type="button" onClick={() => set("sizes", f.sizes.filter((_, j) => j !== i))} className="px-2 text-xl text-concrete hover:text-danger" aria-label="Remove size">×</button>
             </div>
           ))}
         </div>
@@ -229,7 +229,7 @@ export default function ProductForm({
                 <span className="flex gap-1">
                   <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="px-2 py-1 hover:bg-bone/10 disabled:opacity-30" aria-label="Move earlier">←</button>
                   <button type="button" onClick={() => move(i, 1)} disabled={i === f.images.length - 1} className="px-2 py-1 hover:bg-bone/10 disabled:opacity-30" aria-label="Move later">→</button>
-                  <button type="button" onClick={() => set("images", f.images.filter((_, j) => j !== i))} className="px-2 py-1 text-[#e08b80] hover:bg-bone/10" aria-label="Remove image">×</button>
+                  <button type="button" onClick={() => set("images", f.images.filter((_, j) => j !== i))} className="px-2 py-1 text-danger hover:bg-bone/10" aria-label="Remove image">×</button>
                 </span>
               </div>
             </div>

@@ -15,7 +15,7 @@ export default function LoginForm() {
         <label htmlFor="p" className="mb-2 block text-[0.68rem] uppercase tracking-[0.2em] text-concrete">Password</label>
         <input id="p" name="password" type="password" className="field" autoComplete="current-password" required maxLength={200} />
       </div>
-      {state.error && <p role="alert" className="text-sm text-[#e08b80]">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full">
         {pending ? "Verifying…" : "Enter"}
       </button>

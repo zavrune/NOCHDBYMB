@@ -21,7 +21,7 @@ export default function OrderActions({ id, status, redirectAfterDelete = false, 
       {TRANSITIONS.filter((t) => t.show(status)).map((t) =>
         t.status === "cancelled" ? (
           <ConfirmForm key={t.status} action={setOrderStatusAction.bind(null, id, t.status)} message="Cancel this order? Reserved stock will be released.">
-            <button className={`border border-[#c4574a]/60 text-[0.62rem] uppercase tracking-[0.18em] text-[#e08b80] hover:bg-[#c4574a]/15 ${pad}`}>{t.label}</button>
+            <button className={`border border-danger/60 text-[0.62rem] uppercase tracking-[0.18em] text-danger hover:bg-danger/15 ${pad}`}>{t.label}</button>
           </ConfirmForm>
         ) : (
           <form key={t.status} action={setOrderStatusAction.bind(null, id, t.status)}>
@@ -33,7 +33,7 @@ export default function OrderActions({ id, status, redirectAfterDelete = false, 
         action={(redirectAfterDelete ? deleteOrderAndReturnAction : deleteOrderAction).bind(null, id)}
         message="Permanently delete this order? This cannot be undone."
       >
-        <button className={`text-[0.62rem] uppercase tracking-[0.18em] text-concrete hover:text-[#e08b80] ${pad}`}>Delete</button>
+        <button className={`text-[0.62rem] uppercase tracking-[0.18em] text-concrete hover:text-danger ${pad}`}>Delete</button>
       </ConfirmForm>
     </div>
   );

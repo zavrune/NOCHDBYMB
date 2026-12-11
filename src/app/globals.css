@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0a;
-  --color-panel: #121211;
-  --color-bone: #f2f0e8;
-  --color-concrete: #8a8a85;
-  --color-line: rgba(242, 240, 232, 0.12);
+  --color-ink: #fbfaf8;
+  --color-panel: #f2f1ee;
+  --color-bone: #181817;
+  --color-concrete: #666660;
+  --color-line: rgba(24, 24, 23, 0.12);
+  --color-danger: #aa1b1b;
+  --color-success: #246b3a;
+  --color-status-new: #805600;
+  --color-status-confirmed: #235b8e;
+  --color-status-shipped: #69459c;
+  --color-status-completed: #246b3a;
+  --color-status-cancelled: #aa1b1b;
   --font-sans: "Helvetica Neue", Helvetica, "Segoe UI", Arial, system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
-  background: #0a0a0a;
+  color-scheme: light;
+  background: var(--color-ink);
 }
 
 body {
@@ -29,7 +37,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a28 transparent;
+  scrollbar-color: #c7c7c2 transparent;
 }
 
 input,
@@ -41,8 +49,8 @@ button {
 }
 
 select option {
-  background: #121211;
-  color: #f2f0e8;
+  background: var(--color-panel);
+  color: var(--color-bone);
 }
 
 /* ---------- Motion ---------- */
@@ -208,7 +216,7 @@ select option {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  border: 1px solid rgba(242, 240, 232, 0.4);
+  border: 1px solid rgba(24, 24, 23, 0.28);
   padding: 1.05rem 2.25rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -236,8 +244,8 @@ select option {
   border-color: var(--color-bone);
 }
 .field::placeholder {
-  color: #5d5d59;
+  color: var(--color-concrete);
 }
 .field[aria-invalid="true"] {
-  border-color: #c4574a;
+  border-color: var(--color-danger);
 }

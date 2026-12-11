@@ -79,7 +79,7 @@ export default async function OverviewPage() {
                   <Link href={`${ADMIN_PATH}/drops/${d.id}`} className="hover:text-bone">
                     {d.name}{d.subtitle ? ` · ${d.subtitle}` : ""}
                   </Link>
-                  <span className={d.published ? "text-[#7fbf7a]" : ""}> {d.published ? "live" : "hidden"}</span>
+                  <span className={d.published ? "text-success" : ""}> {d.published ? "live" : "hidden"}</span>
                 </li>
               ))}
             </ul>

@@ -64,7 +64,7 @@ export default async function DropsPage() {
                   <form action={toggleDropAction.bind(null, d.id)}>
                     <button
                       className={`border px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.18em] ${
-                        d.published ? "border-[#7fbf7a] text-[#7fbf7a]" : "border-line text-concrete"
+                        d.published ? "border-status-completed text-status-completed" : "border-line text-concrete"
                       }`}
                       title={d.published ? "Unpublish drop" : "Publish drop"}
                     >
@@ -86,7 +86,7 @@ export default async function DropsPage() {
                       action={deleteDropAction.bind(null, d.id)}
                       message={`Delete drop "${d.name}"? Products stay in the shop — only the drop and its product links are removed.`}
                     >
-                      <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-[#e08b80]">Delete</button>
+                      <button className="text-[0.65rem] uppercase tracking-[0.18em] text-concrete hover:text-danger">Delete</button>
                     </ConfirmForm>
                   </div>
                 </td>
