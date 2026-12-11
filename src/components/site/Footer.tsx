@@ -3,10 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Settings } from "@/lib/content-defaults";
+import { cleanPublicLabel, cleanStoreCopy } from "@/lib/store-copy";
 
 export default function Footer({ s }: { s: Settings }) {
   const isHomePage = usePathname() === "/";
-  const brandName = isHomePage ? "5HIFT" : s.brand_name;
+  const brandName = "5HIFT";
+  const footerFallback = "Explore the 5HIFT catalogue.";
+  const footerText = cleanStoreCopy(s.footer_text, footerFallback);
+  const categoryLabel = cleanPublicLabel(s.category_label, "5HIFT");
+  const established = cleanStoreCopy(s.established, "");
+  const footerLabel = [categoryLabel, established].filter(Boolean).join(" · ");
+  const footerCopyright = cleanStoreCopy(s.footer_copyright, "© 5HIFT. All rights reserved.");
   const socials = [
     { label: "Instagram", href: s.instagram_url },
     { label: "TikTok", href: s.tiktok_url },
@@ -20,13 +27,11 @@ export default function Footer({ s }: { s: Settings }) {
           <Link href="/" aria-label={`${brandName} — home`} className="inline-block text-3xl font-semibold tracking-[0.35em] md:text-4xl">
             {brandName}
           </Link>
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-concrete">
-            {isHomePage ? "A multi-brand streetwear store." : s.footer_text}
-          </p>
-          <p className="label mt-8">{isHomePage ? "MULTI-BRAND STREETWEAR" : `${s.category_label} · ${s.established}`}</p>
+          <p className="mt-6 max-w-sm text-sm leading-relaxed text-concrete">{footerText}</p>
+          <p className="label mt-8">{footerLabel}</p>
           {!isHomePage && (
             <p className="mt-6 max-w-xs text-[0.68rem] uppercase leading-relaxed tracking-[0.22em] text-bone/50">
-              Some parts of us only exist after dark.
+              Explore products and place orders directly through 5HIFT.
             </p>
           )}
         </div>
@@ -61,12 +66,12 @@ export default function Footer({ s }: { s: Settings }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-concrete">{isHomePage ? "Follow for store updates." : "After dark."}</p>
+            <p className="text-sm text-concrete">Follow for store updates.</p>
           )}
         </div>
       </div>
       <div className="mx-auto mt-16 flex max-w-[1500px] flex-col gap-3 border-t border-line pt-8 text-[0.65rem] uppercase tracking-[0.2em] text-concrete md:flex-row md:justify-between">
-        <p>{isHomePage ? "© 5HIFT. All rights reserved." : s.footer_copyright}</p>
+        <p>{footerCopyright}</p>
         <p>Direct orders · Delivery across all of Algeria</p>
       </div>
     </footer>

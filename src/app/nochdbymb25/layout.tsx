@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     return (
       <div className="grid min-h-screen place-items-center px-6">
         <div className="w-full max-w-sm">
-          <p className="text-center text-2xl font-semibold tracking-[0.4em]">NØCHD™</p>
+          <p className="text-center text-2xl font-semibold tracking-[0.4em]">5HIFT</p>
           <p className="label mb-10 mt-3 text-center">Private access</p>
           <div className="border border-line bg-panel p-8">
             <LoginForm />

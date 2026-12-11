@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SETTING_DEFAULTS } from "@/lib/content-defaults";
 import { getSettings } from "@/lib/data";
+import { cleanPublicLabel, cleanStoreCopy } from "@/lib/store-copy";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -15,15 +17,32 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     s = await getSettings();
   } catch {
-    return { title: "NØCHD™" };
+    return {
+      title: {
+        default: SETTING_DEFAULTS.seo_title,
+        template: `%s — ${SETTING_DEFAULTS.brand_name}`,
+      },
+      description: SETTING_DEFAULTS.seo_description,
+      openGraph: {
+        title: SETTING_DEFAULTS.seo_title,
+        description: SETTING_DEFAULTS.seo_description,
+        siteName: SETTING_DEFAULTS.brand_name,
+        type: "website",
+      },
+    };
   }
+
+  const brandName = cleanPublicLabel(s.brand_name, SETTING_DEFAULTS.brand_name);
+  const seoTitle = cleanStoreCopy(s.seo_title, SETTING_DEFAULTS.seo_title);
+  const seoDescription = cleanStoreCopy(s.seo_description, SETTING_DEFAULTS.seo_description);
+
   return {
-    title: { default: s.seo_title, template: `%s — ${s.brand_name}` },
-    description: s.seo_description,
+    title: { default: seoTitle, template: `%s — ${brandName}` },
+    description: seoDescription,
     openGraph: {
-      title: s.seo_title,
-      description: s.seo_description,
-      siteName: s.brand_name,
+      title: seoTitle,
+      description: seoDescription,
+      siteName: brandName,
       type: "website",
       images: s.hero_image ? [s.hero_image] : undefined,
     },

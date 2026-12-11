@@ -4,6 +4,7 @@ import BackToShop from "@/components/site/BackToShop";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
 import { getAvailableSizes, getCategories, getSettings, listDrops, listProducts, type ProductQuery } from "@/lib/data";
+import { displayCategoryCopy, displayDropCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Shop" };
@@ -46,6 +47,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       sort,
     }),
   ]);
+  const publicCategories = cats.map(displayCategoryCopy);
+  const publicDrops = drops.map(displayDropCopy);
   const current: SP = { category: sp.category, size: sp.size, sort: sp.sort, stock: sp.stock };
   const filtered = Boolean(sp.category || sp.size || sp.stock);
 
@@ -54,14 +57,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <BackToShop />
 
       <div className="anim-up">
-        <p className="label">The Collection</p>
+        <p className="label">SHOP ALL</p>
         <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Shop</h1>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.65rem] uppercase tracking-[0.22em]">
           <Link href="/categories" className="text-bone/70 underline-offset-8 hover:text-bone hover:underline">
             Browse categories →
           </Link>
           <Link href="/drops" className="text-bone/70 underline-offset-8 hover:text-bone hover:underline">
-            Drops archive →
+            Browse drops →
           </Link>
         </div>
       </div>
@@ -69,7 +72,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="mt-12 space-y-5 border-y border-line py-6">
         <div className="flex gap-2 overflow-x-auto pb-1">
           <Link href={href(current, { category: undefined })} className={chip(!sp.category)}>All</Link>
-          {cats.map((c) => (
+          {publicCategories.map((c) => (
             <Link key={c.id} href={href(current, { category: c.slug })} className={chip(sp.category === c.slug)}>
               {c.name}
             </Link>
@@ -101,11 +104,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="label">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
-        {drops.length > 0 && (
+        <p className="label">{products.length} {products.length === 1 ? "product" : "products"}</p>
+        {publicDrops.length > 0 && (
           <p className="flex flex-wrap items-center gap-3 text-[0.62rem] uppercase tracking-[0.2em] text-concrete">
             <span className="label">Drops</span>
-            {drops.slice(0, 3).map((d) => (
+            {publicDrops.slice(0, 3).map((d) => (
               <Link key={d.id} href={`/drops/${d.slug}`} className="border border-line px-3 py-1.5 hover:border-bone hover:text-bone">
                 {d.name}
               </Link>
@@ -115,13 +118,27 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
 
       {products.length === 0 ? (
-        <div className="py-32 text-center">
-          <p className="text-xl uppercase tracking-[0.2em]">{filtered ? "Nothing matches these filters" : "The first drop is coming"}</p>
-          {filtered && (
-            <Link href="/shop" className="btn-ghost mt-8">
-              Clear filters
-            </Link>
-          )}
+        <div className="py-24 text-center md:py-32">
+          <p className="text-xl uppercase tracking-[0.2em]">
+            {filtered ? "No products match these filters" : "No products are currently listed"}
+          </p>
+          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-concrete">
+            {filtered
+              ? "Adjust or clear the selected filters to explore other products."
+              : "Browse categories to explore the products available in the store."}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {filtered && (
+              <Link href="/shop" className="btn-ghost">
+                Clear filters
+              </Link>
+            )}
+            {!filtered && publicCategories.length > 0 && (
+              <Link href="/categories" className="btn-ghost">
+                Browse categories
+              </Link>
+            )}
+          </div>
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6">

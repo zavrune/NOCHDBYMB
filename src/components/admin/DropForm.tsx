@@ -149,7 +149,7 @@ export default function DropForm({
             <input
               className="field uppercase"
               maxLength={80}
-              placeholder="AFTER DARK"
+              placeholder="NEW RELEASE"
               value={f.subtitle}
               onChange={(e) => set("subtitle", e.target.value)}
             />

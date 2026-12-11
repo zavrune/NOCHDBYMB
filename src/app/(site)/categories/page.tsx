@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BackToShop from "@/components/site/BackToShop";
 import Reveal from "@/components/site/Reveal";
-import { getCategories, getCategoryCounts, getSettings } from "@/lib/data";
+import { getCategories, getCategoryCounts } from "@/lib/data";
+import { displayCategoryCopy } from "@/lib/store-copy";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Categories",
-  description: "Browse NØCHD by category — hoodies, t-shirts, pants and more.",
+  title: { absolute: "5HIFT CATEGORIES" },
+  description: "Browse product categories at 5HIFT.",
 };
 
 export default async function CategoriesPage() {
-  const [s, cats, counts] = await Promise.all([getSettings(), getCategories(), getCategoryCounts()]);
-  /* Categories without published pieces stay visible but are clearly marked —
-     an edited catalogue never produces a broken or empty page. */
-  const items = cats.map((c) => ({ ...c, count: counts.get(c.id) ?? 0 }));
-  const live = items.filter((c) => c.count > 0).length;
+  const [cats, counts] = await Promise.all([getCategories(), getCategoryCounts()]);
+  /* Categories without published products stay visible with a zero count. */
+  const items = cats.map((c) => ({ ...displayCategoryCopy(c), count: counts.get(c.id) ?? 0 }));
+  const listedCategories = items.filter((c) => c.count > 0).length;
 
   return (
     <div className="mx-auto max-w-[1500px] px-5 pb-28 md:px-10">
@@ -23,18 +23,22 @@ export default async function CategoriesPage() {
 
       <div className="anim-up flex flex-wrap items-end justify-between gap-8">
         <div>
-          <p className="label">The Archive</p>
-          <h1 className="mt-3 text-4xl font-semibold uppercase tracking-[0.12em] md:text-7xl">Categories</h1>
+          <p className="label">Browse categories</p>
+          <h1 className="mt-3 text-[clamp(1.5rem,7vw,4.5rem)] font-semibold uppercase tracking-[0.07em] md:text-7xl md:tracking-[0.12em]">
+            5HIFT CATEGORIES
+          </h1>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-concrete">
-          Every piece, filed by silhouette. {live > 0 ? `${live} ${live === 1 ? "range" : "ranges"} in stock now.` : "Ranges are being prepared."}
+          Explore products by category. {listedCategories > 0
+            ? `${listedCategories} ${listedCategories === 1 ? "category has" : "categories have"} published products.`
+            : "No categories currently have published products."}
         </p>
       </div>
 
       {items.length === 0 ? (
         <div className="py-32 text-center">
-          <p className="text-xl uppercase tracking-[0.2em]">Categories are being prepared</p>
-          <Link href="/shop" className="btn-ghost mt-8">Shop all pieces</Link>
+          <p className="text-xl uppercase tracking-[0.2em]">No categories are currently available</p>
+          <Link href="/shop" className="btn-ghost mt-8">Browse all products</Link>
         </div>
       ) : (
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,7 +74,7 @@ export default async function CategoriesPage() {
                       </span>
                     ) : (
                       <span className="mt-2 block text-[0.62rem] uppercase tracking-[0.24em] text-concrete">
-                        {c.count} {c.count === 1 ? "piece" : "pieces"}
+                        {c.count} {c.count === 1 ? "product" : "products"}
                       </span>
                     )}
                   </span>
@@ -86,7 +90,7 @@ export default async function CategoriesPage() {
 
       <div className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
         <p className="max-w-md text-sm leading-relaxed text-concrete">
-          Looking for a specific drop edition? Releases are archived separately.
+          Explore products by category or browse published drops.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/drops" className="btn-ghost">Browse drops</Link>

@@ -10,7 +10,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   return (
     <>
       <RouteProgress />
-      <Header brandName={s.brand_name} logoUrl={s.logo_url} announcement={announcement} />
+      <Header logoUrl={s.logo_url} announcement={announcement} />
       <main>{children}</main>
       <Footer s={s} />
     </>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatMoney, isValidAlgerianPhone, normalizePhone } from "@/lib/format";
 import type { PublicWilaya } from "@/lib/data";
+import { cleanPublicLabel } from "@/lib/store-copy";
 
 type Method = "home" | "desk";
 
@@ -66,6 +67,10 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
 
   const fee = method === "home" ? homeFee : method === "desk" ? deskFee : null;
   const total = product.price + (fee ?? 0);
+  const safeProductName = cleanPublicLabel(product.name, "5HIFT Product");
+  const safeConfirmationProductName = done
+    ? cleanPublicLabel(done.productName, safeProductName)
+    : safeProductName;
 
   function validate() {
     const e: Record<string, string> = {};
@@ -144,7 +149,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
               <p className="mt-2 select-all text-2xl font-semibold tracking-[0.2em]">{done.reference}</p>
             </div>
             <dl className="mt-6 space-y-3 border-t border-line pt-6 text-left text-sm">
-              <div className="flex justify-between gap-4"><dt className="text-concrete">Product</dt><dd className="text-right">{done.productName} · {size}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-concrete">Product</dt><dd className="text-right">{safeConfirmationProductName} · {size}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-concrete">Delivery</dt><dd>{formatMoney(done.fee, currency)}</dd></div>
               <div className="flex justify-between gap-4 border-t border-line pt-3 text-base"><dt>Total</dt><dd className="font-semibold">{formatMoney(done.total, currency)}</dd></div>
             </dl>
@@ -172,7 +177,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
                 <img src={product.image} alt="" className="h-20 w-16 shrink-0 object-cover" />
               )}
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium uppercase tracking-[0.15em]">{product.name}</p>
+                <p className="truncate text-sm font-medium uppercase tracking-[0.15em]">{safeProductName}</p>
                 <p className="mt-1 text-sm text-concrete">{formatMoney(product.price, currency)}</p>
               </div>
             </div>
@@ -302,7 +307,7 @@ export default function OrderModal({ product, sizes, initialSize, wilayas, curre
             <div className="mt-8 border border-line p-5">
               <p className="label mb-4">Order summary</p>
               <dl className="space-y-2.5 text-sm">
-                <div className="flex justify-between gap-4"><dt className="text-concrete">Product</dt><dd className="text-right">{product.name}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-concrete">Product</dt><dd className="text-right">{safeProductName}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-concrete">Size</dt><dd>{size || "—"}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-concrete">Price</dt><dd>{formatMoney(product.price, currency)}</dd></div>
                 <div className="flex justify-between gap-4">
